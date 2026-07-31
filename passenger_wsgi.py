@@ -2,14 +2,14 @@ import sys
 import os
 from datetime import datetime
 
-basedir = '/home/s/snbld/snbld.beget.tech/myapp'
+basedir = 'PATH_TO_APP'
 sys.path.insert(0, basedir)
 os.chdir(basedir)
 
 # Устанавливаем значения по умолчанию
 for varname in ("BOT_TOKEN", "ADMIN_CHAT_ID", "GROUP_CHAT_ID", "SECRET_KEY",
-                 "ADMIN_PASSWORD", "SELECTEL_ACCESS_KEY", "SELECTEL_SECRET_KEY",
-                 "PLATEGA_MERCHANT_ID", "PLATEGA_SECRET", "VK_API_TOKEN", "VK_USER_ID"):
+                 "ADMIN_PASSWORD", "S3_ACCESS_KEY", "S3_SECRET_KEY",
+                 "PAYMENT_MERCHANT_ID", "PAYMENT_SECRET", "VK_API_TOKEN", "VK_USER_ID"):
     os.environ.setdefault(varname, os.environ.get(varname, ""))
 
 # OPENCODE_GO_API_KEY set via .htaccess SetEnv
