@@ -1,52 +1,138 @@
-<p align="center"><img src="https://readme-typing-svg.herokuapp.com/?font=Fira+Code&size=28&duration=4000&pause=1000&color=fd79a8&background=000000&center=true&vCenter=true&width=800&lines=Python+%7C+PySide6+%7C+Automation;Flask+%7C+Telegram+Bot+%7C+Mini+App;Perfect+World+%7C+MMORPG+Tools" alt="Typing SVG" /></p>
+<p align="center">
+  <a href="#ru"><img src="https://img.shields.io/badge/RU-000000?style=flat-square&labelColor=000000&color=fd79a8"/></a>
+  <a href="#en"><img src="https://img.shields.io/badge/EN-000000?style=flat-square&labelColor=000000&color=fd79a8"/></a>
+</p>
+
+<details open id="ru">
+<summary><b>🇷🇺 Русский</b></summary>
+
+# SNBLD Dashboard
+
+Система управления сотрудниками с Telegram-интеграцией, голосовым вводом и AI-разбором.
+
+## Возможности
+
+- **График** — недельное расписание с ролями, режимы Full/0.5/Выходной
+- **Выручка** — ежедневный ввод, разбивка по продавцам, кросспостинг в VK
+- **Закуп / Приход / Ревизия** — ежедневный учёт, голосовой ввод с AI-разбором
+- **Погода** — текущая погода и почасовой прогноз
+- **Управление** — аватар, смена пароля, ролевой доступ
+- **Telegram-интеграция** — вебхук, клавиатурная навигация, управление графиком через бота
 
 ---
 
-## SNBLD RESVAP
-<p align="center">
-  <a href="https://github.com/dntbfrd-debug/snbld_pyside"><img src="https://img.shields.io/badge/Repo-000000?style=for-the-badge&logo=github&logoColor=fd79a8&labelColor=000000" /></a>
-  <a href="https://snbld.ru/site"><img src="https://img.shields.io/badge/Download-000000?style=for-the-badge&logo=github&logoColor=fd79a8&labelColor=000000" /></a>
-</p>
-Desktop-приложение для автоматизации MMORPG. PySide6, Tesseract OCR, WinAPI.
+## Структура проекта
+
+```
+dashboard/
+├── app.py                    # Flask entry point
+├── config.py                 # Configuration
+├── models.py                 # Database models
+├── passenger_wsgi.py         # Passenger WSGI config
+├── requirements.txt          # Python dependencies
+├── dashboard.py              # Dashboard route handlers
+├── dashboard.css             # Dashboard styles
+├── dashboard.js              # Dashboard frontend logic
+├── routes/
+│   ├── admin.py              # Admin panel
+│   ├── auth.py               # Authentication
+│   ├── dashboard.py          # Dashboard core
+│   ├── keys.py               # License keys management
+│   ├── payment.py            # Payment processing
+│   ├── static_routes.py      # Static pages
+│   ├── telegram.py           # Bot webhook
+│   └── webapp.py             # WebApp endpoint
+├── stone/                    # Stone Island module
+│   ├── models.py             # StoneProduct model
+│   ├── middleware.py          # Auth middleware
+│   ├── routes_modules/        # API routes (CRUD, stats, AI, media)
+│   └── services/              # Telegram bot service
+├── templates/
+│   ├── dashboard.html         # Main dashboard template
+│   ├── dashboard_v4.html      # V4 dashboard
+│   ├── dashboard_login.html   # Login page
+│   └── stone_catalog.html     # Stone Island catalog
+└── utils.py                   # Helpers
+```
 
 ---
 
-## TORO STORE
-<p align="center">
-  <a href="https://github.com/dntbfrd-debug/torostore"><img src="https://img.shields.io/badge/Repo-000000?style=for-the-badge&logo=github&logoColor=fd79a8&labelColor=000000" /></a>
-  <a href="https://torostore.ru/stone"><img src="https://img.shields.io/badge/Site-000000?style=for-the-badge&logo=firefox&logoColor=fd79a8&labelColor=000000" /></a>
-  <a href="https://t.me/torostore_bot"><img src="https://img.shields.io/badge/Bot-000000?style=for-the-badge&logo=telegram&logoColor=fd79a8&labelColor=000000" /></a>
-</p>
-E-commerce платформа для реселла Stone Island. Flask + Vanilla JS + SQLite. Telegram Mini App. DeepSeek AI.
+## Технологии
+
+- **Python 3.10** — **Flask** + SQLAlchemy + SQLite — **Vanilla JS** + Custom CSS
+- **Telegram Bot API** — **DeepSeek API** — **Font Awesome 6** + Nunito
 
 ---
 
-## Stack
-<p align="center">
-  <img src="https://img.shields.io/badge/python-000000?style=for-the-badge&logo=python&logoColor=fd79a8&labelColor=000000"/>
-  <img src="https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=fd79a8&labelColor=000000"/>
-  <img src="https://img.shields.io/badge/JS-000000?style=for-the-badge&logo=javascript&logoColor=fd79a8&labelColor=000000"/>
-  <img src="https://img.shields.io/badge/SQLite-000000?style=for-the-badge&logo=sqlite&logoColor=fd79a8&labelColor=000000"/>
-  <img src="https://img.shields.io/badge/Qt-000000?style=for-the-badge&logo=Qt&logoColor=fd79a8&labelColor=000000"/>
-  <img src="https://img.shields.io/badge/c++-000000?style=for-the-badge&logo=c%2B%2B&logoColor=fd79a8&labelColor=000000"/>
-  <img src="https://img.shields.io/badge/Tesseract-000000?style=for-the-badge&logo=tesseract&logoColor=fd79a8&labelColor=000000"/>
-  <img src="https://img.shields.io/badge/Telegram_API-000000?style=for-the-badge&logo=telegram&logoColor=fd79a8&labelColor=000000"/>
-</p>
+## Контакты
+
+- **Telegram:** [@rtmnklvch](https://t.me/rtmnklvch)
+
+</details>
+
+<details id="en">
+<summary><b>🇬🇧 English</b></summary>
+
+# SNBLD Dashboard
+
+Employee management system with Telegram integration, voice input, and AI parsing.
+
+## Features
+
+- **Schedule** — weekly schedule with roles, Full/0.5/Day Off modes
+- **Revenue** — daily input, per-seller breakdown, VK cross-posting
+- **Purchases / Arrivals / Revisions** — daily logging, voice input with AI parsing
+- **Weather** — real-time weather and hourly forecast
+- **Management** — avatar, password change, role-based access
+- **Telegram Integration** — webhook, keyboard navigation, schedule control via bot
 
 ---
 
-## Stats
-<p align="center">
-  <img src="https://github-readme-stats-blond-kappa.vercel.app/api?username=dntbfrd-debug&show_icons=true&bg_color=000000&text_color=ffffff&icon_color=fd79a8&title_color=fd79a8&hide_border=true&card_width=1200" />
-</p>
-<p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=dntbfrd-debug&bg_color=000000&color=ffffff&line=fd79a8&point=fd79a8&area=true&hide_border=true" />
-</p>
+## Project Structure
+
+```
+dashboard/
+├── app.py                    # Flask entry point
+├── config.py                 # Configuration
+├── models.py                 # Database models
+├── passenger_wsgi.py         # Passenger WSGI config
+├── requirements.txt          # Python dependencies
+├── dashboard.py              # Dashboard route handlers
+├── dashboard.css             # Dashboard styles
+├── dashboard.js              # Dashboard frontend logic
+├── routes/
+│   ├── admin.py              # Admin panel
+│   ├── auth.py               # Authentication
+│   ├── dashboard.py          # Dashboard core
+│   ├── keys.py               # License keys management
+│   ├── payment.py            # Payment processing
+│   ├── static_routes.py      # Static pages
+│   ├── telegram.py           # Bot webhook
+│   └── webapp.py             # WebApp endpoint
+├── stone/                    # Stone Island module
+│   ├── models.py             # StoneProduct model
+│   ├── middleware.py          # Auth middleware
+│   ├── routes_modules/        # API routes (CRUD, stats, AI, media)
+│   └── services/              # Telegram bot service
+├── templates/
+│   ├── dashboard.html         # Main dashboard template
+│   ├── dashboard_v4.html      # V4 dashboard
+│   ├── dashboard_login.html   # Login page
+│   └── stone_catalog.html     # Stone Island catalog
+└── utils.py                   # Helpers
+```
 
 ---
 
-<p align="center">
-  <a href="https://t.me/rtmnklvch"><img src="https://img.shields.io/badge/Telegram-000000?style=for-the-badge&logo=telegram&logoColor=fd79a8&labelColor=000000" /></a>
-  <a href="https://github.com/dntbfrd-debug"><img src="https://img.shields.io/badge/GitHub-000000?style=for-the-badge&logo=github&logoColor=fd79a8&labelColor=000000" /></a>
-</p>
-<p align="center"><img src="https://visitor-badge.laobi.icu/badge?page_id=dntbfrd-debug&left_text=Views&left_color=000000&right_color=fd79a8" /></p>
+## Tech Stack
+
+- **Python 3.10** — **Flask** + SQLAlchemy + SQLite — **Vanilla JS** + Custom CSS
+- **Telegram Bot API** — **DeepSeek API** — **Font Awesome 6** + Nunito
+
+---
+
+## Contact
+
+- **Telegram:** [@rtmnklvch](https://t.me/rtmnklvch)
+
+</details>
