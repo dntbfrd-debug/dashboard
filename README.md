@@ -8,36 +8,45 @@
 
 # SNBLD Dashboard
 
-Система управления сотрудниками с Telegram-интеграцией, голосовым вводом и AI-помощником.
-
-## Стек
-| Слой | Технология |
-|-------|-----------|
-| Backend | Python 3.10, Flask, SQLAlchemy, SQLite |
-| Frontend | Vanilla JS, Custom CSS |
-| Bot | Telegram Bot API |
-| AI | DeepSeek API |
-| Fonts | Nunito, Font Awesome |
+Система управления сотрудниками с Telegram-интеграцией, голосовым вводом и AI-разбором.
 
 ## Возможности
 
-### График
-- Недельное расписание с ролями, Full/0.5/Выходной
-- Настройка через Telegram-бота
+- **График** — недельное расписание с ролями (касса, закуп, приход, ревизия), режимы Full/0.5/Выходной
+- **Выручка** — ежедневный ввод, разбивка по продавцам, кросспостинг в VK, история
+- **Закуп** — ежедневный учёт, голосовой ввод с AI-разбором
+- **Приход** — ежедневный учёт, фото, голосовой ввод с AI-разбором
+- **Ревизия** — ежедневная инвентаризация, голосовой ввод с AI-структурированием, печатные отчёты
+- **Погода** — текущая погода и почасовой прогноз на день
+- **Управление** — аватар, смена пароля, ролевой доступ
+- **Telegram-интеграция** — вебхук, клавиатурная навигация, управление графиком через бота
 
-### Выручка
-- Ежедневный ввод, разбивка по продавцам
-- Кросспостинг в VK, история
+---
 
-### Закуп / Приход / Ревизия
-- Ежедневный учёт, голосовой ввод с AI-разбором
-- Фото для прихода, печатные отчёты для ревизий
+## Быстрый старт
 
-### Погода
-- Текущая погода и почасовой прогноз
+```bash
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+flask run --port 5000
+```
 
-### Telegram-интеграция
-- Вебхук, клавиатурная навигация, управление графиком
+---
+
+## Технологии
+
+- **Python 3.10**
+- **Flask** + SQLAlchemy + SQLite
+- **Vanilla JS** + Custom CSS
+- **Telegram Bot API**
+- **DeepSeek API** (голосовой разбор)
+- **Font Awesome 6** + Nunito
+
+---
+
+## Контакты
+
+- **Telegram:** [@rtmnklvch](https://t.me/rtmnklvch)
 
 </details>
 
@@ -46,33 +55,34 @@
 
 # SNBLD Dashboard
 
-Employee management system with Telegram integration, voice input, and AI.
-
-## Stack
-| Layer | Technology |
-|-------|-----------|
-| Backend | Python 3.10, Flask, SQLAlchemy, SQLite |
-| Frontend | Vanilla JS, Custom CSS |
-| Bot | Telegram Bot API |
-| AI | DeepSeek API |
+Employee management system with Telegram integration, voice input, and AI parsing.
 
 ## Features
 
-### Schedule
-- Weekly schedule with roles, Full/0.5/Day Off
-- Bot-based schedule management
+- **Schedule** — weekly schedule with roles, Full/0.5/Day Off modes
+- **Revenue** — daily input, per-seller breakdown, VK cross-posting, history
+- **Purchases** — daily logging, voice input with AI parsing
+- **Arrivals** — daily logging, photo attachment, voice input with AI parsing
+- **Revisions** — daily inventory, voice input with AI structuring, printable reports
+- **Weather** — real-time weather and hourly forecast
+- **Management** — avatar, password change, role-based access
+- **Telegram Integration** — webhook, keyboard navigation, schedule control via bot
 
-### Revenue
-- Daily input, per-seller breakdown, VK cross-posting
+---
 
-### Purchases / Arrivals / Revisions
-- Daily logging, voice input with AI parsing
-- Photo attachment, printable reports
+## Tech Stack
 
-### Weather
-- Real-time weather and hourly forecast
+- **Python 3.10**
+- **Flask** + SQLAlchemy + SQLite
+- **Vanilla JS** + Custom CSS
+- **Telegram Bot API**
+- **DeepSeek API** (voice parsing)
+- **Font Awesome 6** + Nunito
 
-### Telegram Integration
-- Webhook, keyboard navigation, schedule control
+---
+
+## Contact
+
+- **Telegram:** [@rtmnklvch](https://t.me/rtmnklvch)
 
 </details>
