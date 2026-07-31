@@ -500,24 +500,24 @@ def api_parse_purchase(user):
         )
         if resp.status_code != 200:
             err_msg = f'DeepSeek: HTTP {resp.status_code} - {resp.text[:200]}'
-            with open('/home/s/snbld/snbld.beget.tech/tmp/parse_error.log', 'a') as f:
+            with open('/tmp/parse_error.log', 'a') as f:
                 f.write(f'{datetime.utcnow()} | {err_msg}\n')
             return jsonify({'error': err_msg}), 502
         body = resp.json()
         parsed = body['choices'][0]['message']['content'].strip()
         if not parsed:
             err_msg = f'Empty response from AI: {json.dumps(body, ensure_ascii=False)[:300]}'
-            with open('/home/s/snbld/snbld.beget.tech/tmp/parse_error.log', 'a') as f:
+            with open('/tmp/parse_error.log', 'a') as f:
                 f.write(f'{datetime.utcnow()} | {err_msg}\n')
             return jsonify({'error': 'Пустой ответ от нейросети'}), 502
     except requests.exceptions.Timeout:
         err_msg = 'DeepSeek: таймаут запроса'
-        with open('/home/s/snbld/snbld.beget.tech/tmp/parse_error.log', 'a') as f:
+        with open('/tmp/parse_error.log', 'a') as f:
             f.write(f'{datetime.utcnow()} | {err_msg}\n')
         return jsonify({'error': err_msg}), 502
     except Exception as e:
         err_msg = f'DeepSeek: {type(e).__name__}: {e}'
-        with open('/home/s/snbld/snbld.beget.tech/tmp/parse_error.log', 'a') as f:
+        with open('/tmp/parse_error.log', 'a') as f:
             f.write(f'{datetime.utcnow()} | {err_msg}\n')
         return jsonify({'error': f'Ошибка парсинга: {type(e).__name__}'}), 502
 
