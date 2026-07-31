@@ -1,14 +1,13 @@
-<p align="center">
-  <a href="#ru"><img src="https://img.shields.io/badge/RU-000000?style=flat-square&labelColor=000000&color=fd79a8"/></a>
-  <a href="#en"><img src="https://img.shields.io/badge/EN-000000?style=flat-square&labelColor=000000&color=fd79a8"/></a>
-</p>
-
-<details open name="lang" id="ru">
-<summary><b>🇷🇺 Русский</b></summary>
-
 # SNBLD Dashboard
 
+<p align="center">
+  <a href="https://snbld.ru/dashboard"><img src="https://img.shields.io/badge/Website-000000?style=for-the-badge&logo=firefox&logoColor=fd79a8&labelColor=000000"/></a>
+</p>
+
 Система управления сотрудниками с Telegram-интеграцией, голосовым вводом и AI-разбором.
+
+<details open>
+<summary><b>🇷🇺 Русский</b></summary>
 
 ## Возможности
 
@@ -41,41 +40,37 @@ dashboard/
 ├── config.py                 # Конфигурация (токены, ключи)
 ├── models.py                 # Модели БД (User, Schedule, Revenue, Purchase, Arrival, Revision)
 ├── passenger_wsgi.py         # Passenger WSGI конфиг
-├── passenger_stone.py        # Passenger (Stone) конфиг
 ├── requirements.txt          # Python зависимости
 ├── dashboard.py              # Роуты дашборда (API + страницы)
 ├── dashboard.css             # Стили дашборда
 ├── dashboard.js              # Фронтенд-логика дашборда
-├── dashboard.js.new          # Тестовые скрипты
-├── utils.py                  # Утилиты (форматирование, помощники)
+├── utils.py                  # Утилиты
 ├── routes/
-│   ├── __init__.py
 │   ├── admin.py              # Админ-панель
-│   ├── auth.py               # Аутентификация (сессии)
-│   ├── dashboard.py          # Ядро дашборда (график, формы)
+│   ├── auth.py               # Аутентификация
+│   ├── dashboard.py          # Ядро дашборда
 │   ├── keys.py               # Лицензионные ключи
-│   ├── payment.py            # Платёжка (Platega)
-│   ├── static_routes.py      # Статические страницы (лэндинг, privacy)
+│   ├── payment.py            # Платёжка
+│   ├── static_routes.py      # Статические страницы
 │   ├── telegram.py           # Вебхук Telegram-бота
 │   └── webapp.py             # WebApp эндпоинт
 ├── templates/
-│   ├── dashboard.html         # Основной шаблон дашборда
-│   ├── dashboard_v4.html      # Версия 4 дашборда
+│   ├── dashboard.html         # Основной шаблон
+│   ├── dashboard_v4.html      # Версия 4
 │   ├── dashboard_login.html   # Страница входа
 │   └── admin.html             # Админ-панель
 ├── static/
-│   ├── dashboard.css          # Статические стили
-│   └── dashboard.js           # Статические скрипты
-├── downloads/                  # Файлы для скачивания (EXE, обновления)
-└── logs/                       # Логи (snbld_logs_*.zip)
+│   ├── dashboard.css
+│   └── dashboard.js
+├── downloads/                  # Файлы для скачивания
+└── logs/                       # Логи
 ```
 
 ---
 
 ## Технологии
 
-- **Python 3.10**
-- **Flask** + SQLAlchemy + SQLite
+- **Python 3.10** — **Flask** + SQLAlchemy + SQLite
 - **Vanilla JS** + Custom CSS
 - **Telegram Bot API**
 - **DeepSeek API** (голосовой разбор)
@@ -89,12 +84,8 @@ dashboard/
 
 </details>
 
-<details name="lang" id="en">
+<details>
 <summary><b>🇬🇧 English</b></summary>
-
-# SNBLD Dashboard
-
-Employee management system with Telegram integration, voice input, and AI parsing.
 
 ## Features
 
@@ -119,48 +110,9 @@ flask run --port 5000
 
 ---
 
-## Project Structure
-
-```
-dashboard/
-├── app.py                    # Flask entry point
-├── config.py                 # Configuration (tokens, keys)
-├── models.py                 # DB models (User, Schedule, Revenue, Purchase, Arrival, Revision)
-├── passenger_wsgi.py         # Passenger WSGI config
-├── passenger_stone.py        # Passenger (Stone) config
-├── requirements.txt          # Python dependencies
-├── dashboard.py              # Dashboard routes (API + pages)
-├── dashboard.css             # Dashboard styles
-├── dashboard.js              # Dashboard frontend logic
-├── utils.py                  # Utilities (formatting, helpers)
-├── routes/
-│   ├── __init__.py
-│   ├── admin.py              # Admin panel
-│   ├── auth.py               # Authentication (sessions)
-│   ├── dashboard.py          # Dashboard core (schedule, forms)
-│   ├── keys.py               # License keys
-│   ├── payment.py            # Payment (Platega)
-│   ├── static_routes.py      # Static pages (landing, privacy)
-│   ├── telegram.py           # Telegram bot webhook
-│   └── webapp.py             # WebApp endpoint
-├── templates/
-│   ├── dashboard.html         # Main dashboard template
-│   ├── dashboard_v4.html      # Dashboard V4
-│   ├── dashboard_login.html   # Login page
-│   └── admin.html             # Admin panel
-├── static/
-│   ├── dashboard.css          # Static styles
-│   └── dashboard.js           # Static scripts
-├── downloads/                  # Downloadable files (EXE, updates)
-└── logs/                       # Logs (snbld_logs_*.zip)
-```
-
----
-
 ## Tech Stack
 
-- **Python 3.10**
-- **Flask** + SQLAlchemy + SQLite
+- **Python 3.10** — **Flask** + SQLAlchemy + SQLite
 - **Vanilla JS** + Custom CSS
 - **Telegram Bot API**
 - **DeepSeek API** (voice parsing)
