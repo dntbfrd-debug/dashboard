@@ -1,90 +1,74 @@
+<p align="center">
+  <a href="#ru"><img src="https://img.shields.io/badge/RU-000000?style=flat-square&labelColor=000000&color=fd79a8"/></a>
+  <a href="#en"><img src="https://img.shields.io/badge/EN-000000?style=flat-square&labelColor=000000&color=fd79a8"/></a>
+</p>
+
+<h3 id="ru">🇷🇺 Русский</h3>
+
 # SNBLD Dashboard
 
-Employee management system with Telegram integration, voice input, and AI assistance.
+Система управления сотрудниками с Telegram-интеграцией, голосовым вводом и AI-помощником.
 
-## Tech Stack
+## Стек
+| Слой | Технология |
+|-------|-----------|
+| Backend | Python 3.10, Flask, SQLAlchemy, SQLite |
+| Frontend | Vanilla JS, Custom CSS |
+| Bot | Telegram Bot API |
+| AI | DeepSeek API |
+| Fonts | Nunito, Font Awesome |
 
+## Возможности
+
+### График
+- Недельное расписание с ролями, Full/0.5/Выходной
+- Настройка через Telegram-бота
+
+### Выручка
+- Ежедневный ввод, разбивка по продавцам
+- Кросспостинг в VK, история
+
+### Закуп / Приход / Ревизия
+- Ежедневный учёт, голосовой ввод с AI-разбором
+- Фото для прихода, печатные отчёты для ревизий
+
+### Погода
+- Текущая погода и почасовой прогноз
+
+### Telegram-интеграция
+- Вебхук, клавиатурная навигация, управление графиком
+
+---
+
+<h3 id="en">🇬🇧 English</h3>
+
+# SNBLD Dashboard
+
+Employee management system with Telegram integration, voice input, and AI.
+
+## Stack
 | Layer | Technology |
 |-------|-----------|
 | Backend | Python 3.10, Flask, SQLAlchemy, SQLite |
 | Frontend | Vanilla JS, Custom CSS |
-| Hosting | Shared hosting, Passenger WSGI |
 | Bot | Telegram Bot API |
-| AI | DeepSeek API (voice parsing, text analysis) |
-| Fonts | Nunito, Font Awesome |
+| AI | DeepSeek API |
 
 ## Features
 
-### Schedule & Planning
-- Weekly schedule with roles (cashier, purchase, arrival, revision)
-- Full / 0.5 / Day Off modes
-- Custom schedule builder via Telegram bot
+### Schedule
+- Weekly schedule with roles, Full/0.5/Day Off
+- Bot-based schedule management
 
-### Revenue Tracking
-- Daily revenue input with text and voice
-- Per-seller breakdown
-- VK group cross-posting
-- Historical revenue statistics
+### Revenue
+- Daily input, per-seller breakdown, VK cross-posting
 
-### Purchases
-- Daily purchase logging
-- Voice input and AI parsing
-- VK cross-posting
+### Purchases / Arrivals / Revisions
+- Daily logging, voice input with AI parsing
+- Photo attachment, printable reports
 
-### Arrivals
-- Daily arrival logging
-- Photo attachment support
-- Voice input and AI parsing
-
-### Revisions
-- Daily inventory revision
-- Voice input with AI structuring
-- Printable report generation
-- Product table with quantity/weight
-
-### Weather Widget
-- Real-time weather display
-- Hourly forecast for the day
-
-### User Management
-- Self-avatar upload
-- Password management
-- Role-based access
-- Multiple sellers support
+### Weather
+- Real-time weather and hourly forecast
 
 ### Telegram Integration
-- Webhook-based interaction
-- Keyboard-driven navigation
-- Schedule management through bot
-
-## Project Structure
-
-```
-myapp/
-├── app.py                 # Flask entry point
-├── config.py              # Configuration
-├── models.py              # Database models
-├── passenger_wsgi.py      # Passenger WSGI config
-├── requirements.txt       # Python dependencies
-├── dashboard.py           # Dashboard route handlers
-├── dashboard.css          # Dashboard styles
-├── dashboard.js           # Dashboard frontend logic
-├── routes/
-│   ├── admin.py           # Admin panel
-│   ├── auth.py            # Authentication
-│   ├── dashboard.py       # Dashboard core
-│   ├── keys.py            # License keys management
-│   ├── payment.py         # Payment processing
-│   ├── static_routes.py   # Static pages
-│   ├── telegram.py        # Bot webhook
-│   └── webapp.py          # WebApp endpoint
-├── stone/                 # Stone Island module
-│   ├── models.py          # StoneProduct model
-│   ├── middleware.py       # Auth middleware
-│   ├── routes_modules/     # API routes
-│   └── services/           # Telegram bot
-└── templates/
-    ├── dashboard.html       # Main dashboard template
-    ├── dashboard_v4.html    # V4 dashboard
-    ├── dashboard_login.html # Login page
-    └── ...
+- Webhook, keyboard navigation, schedule control
