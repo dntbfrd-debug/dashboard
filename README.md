@@ -3,7 +3,8 @@
   <a href="#en"><img src="https://img.shields.io/badge/EN-000000?style=flat-square&labelColor=000000&color=fd79a8"/></a>
 </p>
 
-<h3 id="ru">🇷🇺 Русский</h3>
+<details open id="ru">
+<summary><b>🇷🇺 Русский</b></summary>
 
 # SNBLD Dashboard
 
@@ -38,9 +39,10 @@
 ### Telegram-интеграция
 - Вебхук, клавиатурная навигация, управление графиком
 
----
+</details>
 
-<h3 id="en">🇬🇧 English</h3>
+<details id="en">
+<summary><b>🇬🇧 English</b></summary>
 
 # SNBLD Dashboard
 
@@ -72,3 +74,5 @@ Employee management system with Telegram integration, voice input, and AI.
 
 ### Telegram Integration
 - Webhook, keyboard navigation, schedule control
+
+</details>
