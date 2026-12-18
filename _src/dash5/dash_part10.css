@@ -1,0 +1,149 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 10: светлые акценты тёмной темы
+
+   Владелец: «слишком темно, всё чёрное: фон чёрный, меню чёрное,
+   иконки чёрные, плитки чёрные — так тёмная тема не работает».
+   Значит: не «ещё темнее», а больше света и контуров.
+
+   Приём взят у Supabase: глубина держится на ВИДИМОЙ иерархии кромок
+   (#262b30 → #343b42 → #454d55) и на изумрудном акценте в контурах,
+   а не на тенях. Плюс светлая верхняя кромка у каждой плитки — она
+   читается как источник света сверху.
+
+   Порядок в сборке: part10 идёт после part1..9, поэтому перекрывает
+   наследие v4 без правки старых файлов.
+   ============================================================ */
+
+/* ---------- шапка: чёткая кромка + изумрудная линия ---------- */
+[data-theme="dark"] .topbar{
+  border-bottom:1px solid var(--border-2);
+  box-shadow:0 1px 0 rgba(74,222,128,.12),0 6px 24px -18px rgba(0,0,0,.9);
+}
+[data-theme="dark"] .topbar{border-bottom-color:var(--border-2)}
+[data-theme="dark"] .sidebar{border-right:1px solid var(--border-2)}
+
+/* ---------- плитки: светлая верхняя кромка + видимый контур ---------- */
+[data-theme="dark"] .card,
+[data-theme="dark"] .kpi,
+[data-theme="dark"] .rev-day,
+[data-theme="dark"] .pday,
+[data-theme="dark"] .sch-tile,
+[data-theme="dark"] .mgmt,
+[data-theme="dark"] .side-widget,
+[data-theme="dark"] .weather,
+[data-theme="dark"] .month-nav,
+[data-theme="dark"] .legend,
+[data-theme="dark"] .salary-card,
+[data-theme="dark"] .table-wrap,
+[data-theme="dark"] .chat-tile,
+[data-theme="dark"] .cal-cell:not(.is-empty),
+[data-theme="dark"] .cal-sum{
+  border-color:var(--border-2);
+  box-shadow:inset 0 1px 0 var(--edge-light),0 1px 2px rgba(0,0,0,.5);
+}
+
+/* KPI: акцентная полоса слева — на полную яркость, она светит */
+[data-theme="dark"] .kpi::after{opacity:1}
+[data-theme="dark"] .kpi .kpi-value{text-shadow:0 1px 0 rgba(0,0,0,.5)}
+
+/* ---------- меню: активный пункт — изумрудная полоса и контур ---------- */
+@media (min-width:1024px){
+  [data-theme="dark"] .side-nav button{border:1px solid transparent}
+  [data-theme="dark"] .side-nav button:hover{
+    background:var(--surface-2);border-color:var(--border-2);color:var(--text);
+  }
+  [data-theme="dark"] .side-nav button.active{
+    position:relative;background:rgba(74,222,128,.10);
+    border-color:var(--accent-line);color:var(--accent);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  [data-theme="dark"] .side-nav button.active::before{
+    content:'';position:absolute;left:-1px;top:11px;bottom:11px;width:3px;
+    border-radius:0 99px 99px 0;background:var(--accent);
+  }
+}
+[data-theme="dark"] .bottom-nav{border-top:1px solid var(--border-2);
+  box-shadow:0 -1px 0 rgba(74,222,128,.10)}
+[data-theme="dark"] .bottom-nav button.active::after{background:var(--accent);height:3px}
+
+/* ---------- иконки-кнопки и переключатель темы: видимые контуры ---------- */
+[data-theme="dark"] .icon-btn{border-color:var(--border);background:var(--surface-2)}
+[data-theme="dark"] .icon-btn:hover{border-color:var(--accent-line);color:var(--text)}
+[data-theme="dark"] .theme-switch{border-color:var(--border-2);background:var(--surface-2)}
+[data-theme="dark"] .theme-switch button.active{background:rgba(74,222,128,.16);color:var(--accent)}
+[data-theme="dark"] .user-chip{border-color:var(--border-2);background:var(--surface-2)}
+[data-theme="dark"] .user-chip:hover{border-color:var(--accent-line)}
+[data-theme="dark"] .avatar{border-color:var(--accent-line)}
+
+/* ---------- поля: контур виден, фокус — изумрудный ---------- */
+[data-theme="dark"] .input,
+[data-theme="dark"] .modal-input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] input[type=text],
+[data-theme="dark"] input[type=password],
+[data-theme="dark"] input[type=number],
+[data-theme="dark"] select{
+  border-color:var(--border-2);background:var(--surface-2);
+}
+[data-theme="dark"] .input:focus,
+[data-theme="dark"] textarea:focus,
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus{
+  border-color:var(--accent-line);
+  box-shadow:0 0 0 3px rgba(74,222,128,.12);
+}
+
+/* ---------- кнопки: обычные — с кромкой, главные — изумрудные ---------- */
+[data-theme="dark"] .btn{border-color:var(--border-2);background:var(--surface-2)}
+[data-theme="dark"] .btn:hover{background:var(--surface-3);border-color:var(--border-strong)}
+[data-theme="dark"] .btn-primary{
+  box-shadow:0 0 0 1px rgba(74,222,128,.25),0 8px 20px -10px rgba(74,222,128,.35);
+}
+[data-theme="dark"] .btn-soft{border-color:var(--accent-line)}
+
+/* ---------- таблица графика: шапка и разделители видны ---------- */
+[data-theme="dark"] .table-wrap{background:var(--surface)}
+[data-theme="dark"] .table-wrap th,
+[data-theme="dark"] .table-wrap .date-col,
+[data-theme="dark"] .table-wrap .emp-header{
+  background:var(--surface-2);border-bottom:1px solid var(--border-2);color:var(--text-2);
+}
+[data-theme="dark"] .table-wrap td{border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+[data-theme="dark"] .table-wrap tr.week-end td{background:rgba(255,255,255,.022)}
+
+/* ---------- бейджи, пилюли, легенда: контур ---------- */
+[data-theme="dark"] .badge{border-color:var(--border-2)}
+[data-theme="dark"] .section-title{color:var(--text-2)}
+[data-theme="dark"] .card-head{border-bottom:1px solid var(--border-2)}
+[data-theme="dark"] .divider{background:var(--border-2)}
+
+/* ---------- скрывающееся меню на ПК ---------- */
+.side-toggle{display:none}
+@media (min-width:1024px){
+  .side-toggle{display:grid}
+  .sidebar{
+    transition:width 240ms var(--eas-out),flex-basis 240ms var(--eas-out),
+               padding 240ms var(--eas-out),opacity 200ms var(--eas-out);
+  }
+  body.side-hidden .sidebar{
+    width:0;flex-basis:0;padding-left:0;padding-right:0;opacity:0;overflow:hidden;
+    border-right-color:transparent;
+  }
+  body.side-hidden .main{max-width:100%}
+  body.side-hidden .content{max-width:100%}
+}
+
+/* ---------- кнопка чата в шапке ---------- */
+[data-theme="dark"] .top-chat{border-color:var(--border-2)}
+[data-theme="dark"] .top-chat:hover{border-color:var(--accent-line);color:var(--accent)}
+.chat-badge{
+  position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;
+  border-radius:999px;background:var(--accent);color:var(--accent-ink);
+  font-size:10px;font-weight:700;line-height:17px;text-align:center;
+  box-shadow:0 0 0 2px var(--surface);
+}
+.chat-badge.hidden{display:none}
+
+/* ---------- пустые состояния и подписи читаются ---------- */
+[data-theme="dark"] .muted,[data-theme="dark"] .empty{color:var(--text-3)}
+[data-theme="dark"] .empty .ic{color:var(--text-disabled)}

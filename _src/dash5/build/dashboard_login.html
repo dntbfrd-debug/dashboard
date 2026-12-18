@@ -1,0 +1,3086 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1211">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>SNBLD — дашборд сотрудников · вход</title>
+<meta name="description" content="Вход в дашборд сотрудников SNBLD: график смен, выручка, закуп и приход товара, ревизия и чат смены. Логин и пароль выдаёт администратор.">
+<meta property="og:title" content="SNBLD — дашборд сотрудников">
+<meta property="og:description" content="График смен, выручка, закуп и приход товара, ревизия и чат смены.">
+<meta property="og:url" content="https://snbld.ru/dashboard/login">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4c-8 0-13 3.4-13 9.5A7 7 0 0 0 9.5 19C15.5 19 20 14 20 4z' fill='none' stroke='%234ade80' stroke-width='2'/%3E%3C/svg%3E">
+<script>
+(function(){try{
+  var t=localStorage.getItem('snbld_theme')||'dark';
+  var d=t==='dark'||(t==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme',d?'dark':'light');
+}catch(e){}})();
+</script>
+<style>
+/* ============================================================
+   SNBLD Dashboard v5 — design system (part 1: tokens, shell,
+   nav, topbar, buttons, cards, forms)
+   Тёмная тема по умолчанию, светлая через [data-theme="light"]
+   ============================================================ */
+
+/* ---------- fonts (local, no CDN) ---------- */
+@font-face{font-family:'Onest';src:url('/static/onest-400.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Onest';src:url('/static/onest-500.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'Onest';src:url('/static/onest-600.ttf') format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:'Onest';src:url('/static/onest-700.ttf') format('truetype');font-weight:700;font-display:swap}
+
+/* ---------- tokens ---------- */
+:root{
+  --f-sans:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  /* brand */
+  --accent:#4ade80;
+  --accent-2:#22c55e;
+  --accent-ink:#04160b;
+  --accent-soft:rgba(74,222,128,.12);
+  --accent-soft-2:rgba(74,222,128,.20);
+  --accent-line:rgba(74,222,128,.35);
+
+  --success:#34d399;
+  --warning:#fbbf24;
+  --danger:#f87171;
+  --info:#60a5fa;
+  --violet:#a78bfa;
+  --vk:#3b82f6;
+
+  /* SNBLD, тёмная тема «Чернила 2»: глубина держится не на тенях, а на
+     ВИДИМОЙ серой иерархии кромок (приём Supabase) + ступени яркости
+     поверхностей (приём Linear). Владелец: «слишком темно, всё чёрное,
+     иконки/плитки чёрные, не читается» — поэтому база светлее, кромки
+     сплошные серые (а не почти невидимый белый), акцент — на кромках. */
+  --bg:#131619;
+  --bg-grad-1:rgba(74,222,128,.17);   /* изумрудный свет бренда, слева сверху */
+  --bg-grad-2:rgba(240,180,41,.11);   /* янтарный отблеск, справа снизу */
+  --surface:#1f242a;      /* плитки ЯВНО светлее фона — «не всё чёрное» */
+  --surface-2:#262c33;
+  --surface-3:#2f363e;
+  --surface-hi:#3a424b;
+  --glass:rgba(19,22,25,.74);
+
+  /* кромки — сплошные серые: каждая плитка/иконка получает чёткий контур */
+  --border:#2b3138;
+  --border-2:#3a424b;
+  --border-strong:#4b545e;
+  --accent-line:rgba(74,222,128,.38);
+
+  /* светлые акценты: верхняя световая кромка плиток и подсветка наведения */
+  --edge-light:rgba(255,255,255,.085);
+  --glow-soft:0 0 0 1px rgba(74,222,128,.16),0 10px 30px -12px rgba(0,0,0,.75);
+
+  /* text (dark) — контраст выше: тело 15:1, второстепенный 9.5:1, подписи 5:1 */
+  --text:#fafbfc;
+  --text-2:#c6ccd2;
+  --text-3:#949ca4;
+  --text-disabled:#5d656d;
+  --icon-muted:#9aa2aa;
+
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 6px 20px -6px rgba(0,0,0,.55);
+  --shadow-lg:0 24px 60px -20px rgba(0,0,0,.7);
+  --ring:0 0 0 2px rgba(74,222,128,.5);
+  /* словарь движения: объявлен ОДИН раз здесь, дальше только используется.
+     Важно: необъявленный var() делает ВСЁ свойство недействительным —
+     браузер молча выбрасывал 7 моих правил (--eas-spring не существовал). */
+  --eas-out:cubic-bezier(.16,1,.3,1);      /* плавный выбег */
+  --eas-spring:cubic-bezier(.34,1.56,.64,1);/* лёгкий отскок */
+  --eas-pop:cubic-bezier(.34,1.56,.64,1);
+  --eas-soft:cubic-bezier(.4,0,.2,1);       /* спокойное дыхание */
+  --anim-i:0;      /* ставит JS (каскад входа), здесь — запасное */
+  --t-fast:120ms;
+  --t-mid:240ms;
+  --t-slow:420ms;
+
+  --radius-xs:8px;
+  --radius-sm:10px;
+  --radius-md:14px;
+  --radius-lg:18px;
+  --radius-xl:24px;
+  --radius-full:999px;
+  --tap:44px;
+
+  --nav-h:calc(62px + env(safe-area-inset-bottom,0px));
+  --shell-max:1360px;
+
+  color-scheme:dark;
+}
+
+[data-theme="light"]{
+  --accent:#16a34a;
+  --accent-2:#15803d;
+  --accent-ink:#ffffff;
+  --accent-soft:rgba(22,163,74,.10);
+  --accent-soft-2:rgba(22,163,74,.18);
+  --accent-line:rgba(22,163,74,.35);
+
+  --success:#059669;
+  --warning:#d97706;
+  --danger:#dc2626;
+  --info:#2563eb;
+  --violet:#7c3aed;
+
+  --bg:#f4f6f4;
+  --bg-grad-1:rgba(22,163,74,.06);
+  --bg-grad-2:rgba(37,99,235,.05);
+  --surface:#ffffff;
+  --surface-2:#f8faf8;
+  --surface-3:#eef1ee;
+  --surface-hi:#e4e9e5;
+  --glass:rgba(255,255,255,.78);
+  --border:rgba(16,24,20,.12);
+  --border-2:rgba(16,24,20,.20);
+  --border-strong:rgba(16,24,20,.32);
+
+  --text:#0d1512;
+  --text-2:#4c574f;
+  --text-3:#69736c;
+  --text-disabled:#a8b0ab;
+  --icon-muted:#5f6a64;
+
+  --shadow-sm:0 1px 2px rgba(16,24,20,.06);
+  --shadow-md:0 8px 24px -10px rgba(16,24,20,.18);
+  --shadow-lg:0 24px 60px -24px rgba(16,24,20,.28);
+  --ring:0 0 0 2px rgba(22,163,74,.45);
+
+  color-scheme:light;
+}
+
+/* ---------- reset ---------- */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{
+  min-height:100dvh;
+  font-family:var(--f-sans);
+  font-size:16px;line-height:1.45;
+  color:var(--text);
+  background:var(--bg);
+  background-image:
+    radial-gradient(900px 600px at 12% -8%,var(--bg-grad-1),transparent 60%),
+    radial-gradient(800px 520px at 96% 4%,var(--bg-grad-2),transparent 60%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:none;
+  opacity:0;transition:opacity .28s ease;
+}
+body.visible{opacity:1}
+
+img{max-width:100%;display:block}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+input,textarea,select{font-size:16px} /* iOS не зумит инпуты */
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.ic{width:20px;height:20px;flex:0 0 auto;display:inline-block;vertical-align:-.18em;
+    fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ic-sm{width:16px;height:16px}
+.ic-lg{width:24px;height:24px}
+.ic-fill{fill:currentColor;stroke:none}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--border-strong)}
+*{scrollbar-width:thin;scrollbar-color:var(--border-2) transparent}
+
+.skip-link{position:absolute;top:-100px;left:16px;z-index:9999;background:var(--accent);color:var(--accent-ink);
+  padding:10px 18px;border-radius:var(--radius-md);font-weight:600;font-size:14px;transition:top .2s}
+.skip-link:focus{top:12px}
+
+/* ---------- app shell ---------- */
+.app{position:relative;z-index:1;display:flex;min-height:100dvh}
+
+/* topbar */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;gap:10px;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border-bottom:1px solid var(--border);
+}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.topbar-right{display:flex;align-items:center;gap:6px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{
+  width:34px;height:34px;border-radius:11px;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--accent-soft-2),transparent 70%),var(--surface-2);
+  border:1px solid var(--accent-line);color:var(--accent);
+  box-shadow:0 0 0 1px rgba(0,0,0,.2),var(--shadow-sm);
+}
+.brand-text{min-width:0}
+.brand-name{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.1}
+.brand-sub{font-size:11px;color:var(--text-3);line-height:1.3}
+.page-title{font-size:17px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-sub{font-size:12px;color:var(--text-3);margin-top:1px}
+
+.icon-btn{
+  position:relative;width:38px;height:38px;border-radius:var(--radius-sm);
+  display:grid;place-items:center;color:var(--text-2);
+  background:var(--surface-2);border:1px solid var(--border);
+  transition:background .18s,color .18s,border-color .18s,transform .12s;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--border-2);background:var(--surface-3)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn.is-danger:hover{color:var(--danger);border-color:rgba(248,113,113,.35)}
+.rev-dot{
+  position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;
+  background:var(--warning);box-shadow:0 0 0 2px var(--surface-2);
+  animation:pulseDot 1.8s infinite;
+}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* avatar + user chip */
+.user-chip{
+  display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;height:38px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-full);
+  cursor:pointer;transition:border-color .18s,background .18s;max-width:190px;
+}
+.user-chip:hover{border-color:var(--border-2)}
+.user-chip .u-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{
+  width:30px;height:30px;border-radius:50%;flex:0 0 auto;object-fit:cover;
+  display:grid;place-items:center;font-size:12px;font-weight:700;
+  background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);
+  overflow:hidden;
+}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-lg{width:44px;height:44px;font-size:15px}
+.avatar-xs{width:16px;height:16px;font-size:.5rem;border-width:0}
+.avatar-18{width:18px;height:18px;font-size:10px;border-width:0}
+
+/* theme switch */
+.theme-switch{
+  display:flex;align-items:center;gap:2px;padding:3px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-full);
+}
+.theme-switch button{
+  width:30px;height:30px;border-radius:var(--radius-full);display:grid;place-items:center;
+  color:var(--text-3);transition:color .18s,background .18s;
+}
+.theme-switch button:hover{color:var(--text-2)}
+.theme-switch button.active{background:var(--accent-soft-2);color:var(--accent)}
+.theme-switch .ic{width:17px;height:17px}
+
+/* main scroll region */
+.main{
+  flex:1;min-width:0;display:flex;flex-direction:column;
+  padding-bottom:calc(var(--nav-h) + 14px);
+}
+.content{
+  width:100%;max-width:var(--shell-max);margin:0 auto;
+  padding:14px 14px 8px;
+  display:flex;flex-direction:column;gap:14px;
+}
+
+/* ---------- sidebar (desktop) ---------- */
+.sidebar{display:none}
+@media (min-width:1024px){
+  .topbar{padding:calc(10px + env(safe-area-inset-top,0px)) 22px 10px}
+  .sidebar{
+    display:flex;flex-direction:column;gap:6px;
+    width:236px;flex:0 0 236px;
+    padding:16px 12px;padding-top:calc(16px + env(safe-area-inset-top,0px));
+    background:color-mix(in srgb,var(--surface) 70%,transparent);
+    border-right:1px solid var(--border);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    position:sticky;top:0;height:100dvh;
+  }
+  .sidebar .brand{margin:4px 6px 16px}
+  .side-nav{display:flex;flex-direction:column;gap:4px}
+  .side-nav button{
+    display:flex;align-items:center;gap:11px;
+    height:44px;padding:0 12px;border-radius:var(--radius-md);
+    color:var(--text-2);font-size:14px;font-weight:500;text-align:left;
+    transition:background .18s,color .18s;
+  }
+  .side-nav button .ic{color:var(--text-3);transition:color .18s}
+  .side-nav button:hover{background:var(--surface-2);color:var(--text)}
+  .side-nav button.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .side-nav button.active .ic{color:var(--accent)}
+  .side-nav .side-badge{margin-left:auto;font-size:11px;font-weight:700;padding:2px 7px;
+    border-radius:var(--radius-full);background:var(--warning);color:#3a2600}
+  .sidebar-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+  .side-user{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-md);
+    background:var(--surface-2);border:1px solid var(--border);
+  }
+  .side-user .u-meta{min-width:0}
+  .side-user .u-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side-user .u-role{font-size:11px;color:var(--text-3)}
+  .main{padding-bottom:20px}
+  .content{padding:18px 22px 24px;gap:16px}
+  .topbar .brand{display:none}
+  .topbar{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .sidebar{padding-top:0}
+  .sidebar .brand{margin-top:calc(14px + env(safe-area-inset-top,0px))}
+}
+
+/* ---------- bottom nav (mobile) ---------- */
+.bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  height:var(--nav-h);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
+  background:var(--glass);
+  backdrop-filter:blur(20px) saturate(1.5);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);
+  border-top:1px solid var(--border);
+}
+.bottom-nav button{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border-radius:var(--radius-md);color:var(--text-3);font-size:11px;font-weight:500;
+  transition:color .2s,transform .12s;
+}
+.bottom-nav button .ic{width:22px;height:22px;transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+.bottom-nav button.active{color:var(--accent)}
+.bottom-nav button.active .ic{transform:translateY(-1px) scale(1.06)}
+.bottom-nav button.active::after{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:22px;height:3px;border-radius:0 0 4px 4px;background:var(--accent);
+}
+.bottom-nav button:active{transform:scale(.93)}
+@media (min-width:1024px){.bottom-nav{display:none}}
+
+/* ---------- cards & primitives ---------- */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+  overflow:hidden;
+}
+.card-pad{padding:14px}
+.card-head{
+  display:flex;align-items:center;gap:10px;
+  padding:13px 15px;border-bottom:1px solid var(--border);
+}
+.card-head h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-head .ic{color:var(--accent);width:18px;height:18px}
+.card-head .head-meta{margin-left:auto;font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:6px}
+.card-body{padding:14px 15px}
+
+.section-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);
+  padding:2px 2px 0;
+}
+.section-title .ic{width:15px;height:15px}
+
+.divider{height:1px;background:var(--border);margin:12px 0}
+.muted{color:var(--text-3)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.num-tab{font-variant-numeric:tabular-nums}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:var(--tap);padding:0 18px;border-radius:var(--radius-md);
+  font-size:14px;font-weight:600;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+  transition:background .18s,border-color .18s,transform .12s,color .18s;
+}
+.btn:hover{background:var(--surface-3);border-color:var(--border-2)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-2)}
+.btn-ghost{background:transparent}
+.btn-soft{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.btn-danger{background:var(--danger);color:#fff;border-color:transparent}
+.btn-sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:var(--radius-sm)}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.5;pointer-events:none}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.02em}
+.input,.modal-input,textarea,input[type=text],input[type=password],input[type=number]{
+  width:100%;min-height:var(--tap);padding:11px 14px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);
+  color:var(--text);transition:border-color .18s,background .18s,box-shadow .18s;
+}
+.input::placeholder,.modal-input::placeholder,textarea::placeholder{color:var(--text-3)}
+.input:focus,.modal-input:focus,textarea:focus,input:focus{border-color:var(--accent-line);box-shadow:var(--ring);outline:none}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+.input-error{border-color:var(--danger)!important}
+.error-msg{color:var(--danger);font-size:13px;padding:8px 2px}
+
+/* badges */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:var(--radius-full);
+  font-size:12px;font-weight:600;line-height:1.5;
+  background:var(--surface-3);color:var(--text-2);border:1px solid var(--border);
+}
+.badge-accent{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.badge-warn{background:rgba(251,191,36,.14);color:var(--warning);border-color:rgba(251,191,36,.28)}
+.badge-danger{background:rgba(248,113,113,.14);color:var(--danger);border-color:rgba(248,113,113,.28)}
+.badge-info{background:rgba(96,165,250,.14);color:var(--info);border-color:rgba(96,165,250,.28)}
+
+/* kpi tiles */
+.kpi-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.kpi-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+.kpi{
+  position:relative;padding:13px 14px;border-radius:var(--radius-md);
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;gap:6px;overflow:hidden;
+}
+.kpi::after{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent);opacity:.75}
+.kpi.k-info::after{background:var(--info)}
+.kpi.k-warn::after{background:var(--warning)}
+.kpi.k-violet::after{background:var(--violet)}
+.kpi-label{font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:6px}
+.kpi-value{font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi-hint{font-size:12px;color:var(--text-3)}
+.kpi-hint.up{color:var(--success)}
+.kpi-hint.down{color:var(--danger)}
+
+/* empty / skeleton */
+.empty{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:34px 18px;color:var(--text-3);text-align:center;font-size:14px;
+}
+.empty .ic{width:30px;height:30px;color:var(--text-disabled)}
+.skeleton{position:relative;overflow:hidden;background:var(--surface-2);border-radius:var(--radius-sm)}
+.skeleton::after{
+  content:'';position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+  animation:shimmer 1.4s infinite;
+}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+.loading{color:var(--text-3);font-size:14px}
+/* ============================================================
+   SNBLD Dashboard v5 — part 7: фактура фона, тема «Чернила»
+
+   Своя тёмная тема для панели сотрудника (не магазин, не коррида):
+   чернильная нейтральная база + изумрудный свет бренда + янтарный
+   отблеск + техническая сетка. Ремесло взято у лучших тёмных
+   интерфейсов (Linear/Raycast): глубина — ступенями яркости,
+   кромки — тонкие полупрозрачные, тени почти невидимы.
+
+   Слои:
+   1) чернильная база с мягкими цветовыми полями (свет, объём);
+   2) техническая сетка 34px + точки на пересечениях — фон, который
+      реально видно, но он не мешает читать цифры;
+   3) зерно (убирает бандинг на градиентах);
+   4) виньетка по краям;
+   5) карточки — стекло поверх фона: светлая кромка сверху, градиент,
+      подъём при наведении.
+
+   ВАЖНО: слои живут на z-index:-1 и pointer-events:none. Если дать им
+   position:relative, они перебивают fixed у модалок/тостов, и те
+   уезжают в конец страницы (уже ломались так — не менять).
+   ============================================================ */
+
+:root{
+  /* сетка: тонкая линия + точка на пересечении */
+  --grid-line:linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px);
+  --grid-hline:linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px);
+  --grid-dot:radial-gradient(circle, rgba(255,255,255,.075) 1px, transparent 1.4px);
+  --grid-line-l:linear-gradient(to right, rgba(16,20,18,.05) 1px, transparent 1px);
+  --grid-hline-l:linear-gradient(to bottom, rgba(16,20,18,.05) 1px, transparent 1px);
+  --grid-dot-l:radial-gradient(circle, rgba(16,20,18,.10) 1px, transparent 1.4px);
+
+  /* зерно */
+  --grain-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='130' height='130' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E");
+  --grain-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='0.4'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='130' height='130' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E");
+
+  --grid-step:34px;
+}
+
+/* слой 1 — свет: изумрудный акцент слева сверху, янтарь справа снизу, виньетка */
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(90% 62% at 8% -12%,var(--bg-grad-1),transparent 60%),
+    radial-gradient(80% 58% at 104% 108%,var(--bg-grad-2),transparent 64%),
+    radial-gradient(150% 100% at 50% 50%,transparent 42%,rgba(0,0,0,.42) 100%);
+}
+[data-theme="light"] body::before{
+  background:
+    radial-gradient(90% 62% at 8% -12%,var(--bg-grad-1),transparent 62%),
+    radial-gradient(80% 58% at 104% 108%,var(--bg-grad-2),transparent 66%),
+    radial-gradient(150% 100% at 50% 50%,transparent 46%,rgba(16,20,18,.10) 100%);
+}
+
+/* слой 2 — техническая сетка с точками на пересечениях */
+body::after{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:var(--grid-dot),var(--grid-line),var(--grid-hline);
+  background-size:var(--grid-step) var(--grid-step);
+  background-position:0 0;
+  mask-image:radial-gradient(130% 90% at 50% 0%,#000 22%,transparent 78%);
+  -webkit-mask-image:radial-gradient(130% 90% at 50% 0%,#000 22%,transparent 78%);
+}
+[data-theme="light"] body::after{
+  background-image:var(--grid-dot-l),var(--grid-line-l),var(--grid-hline-l);
+}
+
+/* слой 3 — зерно поверх фона (гасит бандинг градиентов) */
+.app::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:var(--grain-light);
+  background-size:130px 130px;
+}
+[data-theme="light"] .app::before{background-image:var(--grain-dark)}
+
+/* карточки — стекло поверх фона: светлая кромка, градиент, подъём */
+[data-theme="dark"] .card,[data-theme="dark"] .rev-day,[data-theme="dark"] .pday,
+[data-theme="dark"] .kpi,[data-theme="dark"] .side-widget,[data-theme="dark"] .weather,
+[data-theme="dark"] .month-nav,[data-theme="dark"] .legend,[data-theme="dark"] .salary-card,
+[data-theme="dark"] .table-wrap,[data-theme="dark"] .sch-tile,[data-theme="dark"] .mgmt,
+[data-theme="dark"] .cal-cell:not(.is-empty),[data-theme="dark"] .cal-sum{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.045),transparent 52%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),var(--shadow-md);
+}
+[data-theme="dark"] .card:hover,
+[data-theme="dark"] .kpi:hover,
+[data-theme="dark"] .rev-day:hover,
+[data-theme="dark"] .pday:hover,
+[data-theme="dark"] .sch-tile:hover,
+[data-theme="dark"] .cal-cell:not(.is-empty):hover{
+  border-color:var(--border-2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px -10px rgba(0,0,0,.7),0 0 0 1px rgba(74,222,128,.10);
+}
+
+[data-theme="dark"] body{background-color:var(--bg)}
+@media print{body::before,body::after,.app::before{display:none}}
+
+/* ============================================================
+   SNBLD Dashboard v5 — part 10: светлые акценты тёмной темы
+
+   Владелец: «слишком темно, всё чёрное: фон чёрный, меню чёрное,
+   иконки чёрные, плитки чёрные — так тёмная тема не работает».
+   Значит: не «ещё темнее», а больше света и контуров.
+
+   Приём взят у Supabase: глубина держится на ВИДИМОЙ иерархии кромок
+   (#262b30 → #343b42 → #454d55) и на изумрудном акценте в контурах,
+   а не на тенях. Плюс светлая верхняя кромка у каждой плитки — она
+   читается как источник света сверху.
+
+   Порядок в сборке: part10 идёт после part1..9, поэтому перекрывает
+   наследие v4 без правки старых файлов.
+   ============================================================ */
+
+/* ---------- шапка: чёткая кромка + изумрудная линия ---------- */
+[data-theme="dark"] .topbar{
+  border-bottom:1px solid var(--border-2);
+  box-shadow:0 1px 0 rgba(74,222,128,.12),0 6px 24px -18px rgba(0,0,0,.9);
+}
+[data-theme="dark"] .topbar{border-bottom-color:var(--border-2)}
+[data-theme="dark"] .sidebar{border-right:1px solid var(--border-2)}
+
+/* ---------- плитки: светлая верхняя кромка + видимый контур ---------- */
+[data-theme="dark"] .card,
+[data-theme="dark"] .kpi,
+[data-theme="dark"] .rev-day,
+[data-theme="dark"] .pday,
+[data-theme="dark"] .sch-tile,
+[data-theme="dark"] .mgmt,
+[data-theme="dark"] .side-widget,
+[data-theme="dark"] .weather,
+[data-theme="dark"] .month-nav,
+[data-theme="dark"] .legend,
+[data-theme="dark"] .salary-card,
+[data-theme="dark"] .table-wrap,
+[data-theme="dark"] .chat-tile,
+[data-theme="dark"] .cal-cell:not(.is-empty),
+[data-theme="dark"] .cal-sum{
+  border-color:var(--border-2);
+  box-shadow:inset 0 1px 0 var(--edge-light),0 1px 2px rgba(0,0,0,.5);
+}
+
+/* KPI: акцентная полоса слева — на полную яркость, она светит */
+[data-theme="dark"] .kpi::after{opacity:1}
+[data-theme="dark"] .kpi .kpi-value{text-shadow:0 1px 0 rgba(0,0,0,.5)}
+
+/* ---------- меню: активный пункт — изумрудная полоса и контур ---------- */
+@media (min-width:1024px){
+  [data-theme="dark"] .side-nav button{border:1px solid transparent}
+  [data-theme="dark"] .side-nav button:hover{
+    background:var(--surface-2);border-color:var(--border-2);color:var(--text);
+  }
+  [data-theme="dark"] .side-nav button.active{
+    position:relative;background:rgba(74,222,128,.10);
+    border-color:var(--accent-line);color:var(--accent);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  [data-theme="dark"] .side-nav button.active::before{
+    content:'';position:absolute;left:-1px;top:11px;bottom:11px;width:3px;
+    border-radius:0 99px 99px 0;background:var(--accent);
+  }
+}
+[data-theme="dark"] .bottom-nav{border-top:1px solid var(--border-2);
+  box-shadow:0 -1px 0 rgba(74,222,128,.10)}
+[data-theme="dark"] .bottom-nav button.active::after{background:var(--accent);height:3px}
+
+/* ---------- иконки-кнопки и переключатель темы: видимые контуры ---------- */
+[data-theme="dark"] .icon-btn{border-color:var(--border);background:var(--surface-2)}
+[data-theme="dark"] .icon-btn:hover{border-color:var(--accent-line);color:var(--text)}
+[data-theme="dark"] .theme-switch{border-color:var(--border-2);background:var(--surface-2)}
+[data-theme="dark"] .theme-switch button.active{background:rgba(74,222,128,.16);color:var(--accent)}
+[data-theme="dark"] .user-chip{border-color:var(--border-2);background:var(--surface-2)}
+[data-theme="dark"] .user-chip:hover{border-color:var(--accent-line)}
+[data-theme="dark"] .avatar{border-color:var(--accent-line)}
+
+/* ---------- поля: контур виден, фокус — изумрудный ---------- */
+[data-theme="dark"] .input,
+[data-theme="dark"] .modal-input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] input[type=text],
+[data-theme="dark"] input[type=password],
+[data-theme="dark"] input[type=number],
+[data-theme="dark"] select{
+  border-color:var(--border-2);background:var(--surface-2);
+}
+[data-theme="dark"] .input:focus,
+[data-theme="dark"] textarea:focus,
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus{
+  border-color:var(--accent-line);
+  box-shadow:0 0 0 3px rgba(74,222,128,.12);
+}
+
+/* ---------- кнопки: обычные — с кромкой, главные — изумрудные ---------- */
+[data-theme="dark"] .btn{border-color:var(--border-2);background:var(--surface-2)}
+[data-theme="dark"] .btn:hover{background:var(--surface-3);border-color:var(--border-strong)}
+[data-theme="dark"] .btn-primary{
+  box-shadow:0 0 0 1px rgba(74,222,128,.25),0 8px 20px -10px rgba(74,222,128,.35);
+}
+[data-theme="dark"] .btn-soft{border-color:var(--accent-line)}
+
+/* ---------- таблица графика: шапка и разделители видны ---------- */
+[data-theme="dark"] .table-wrap{background:var(--surface)}
+[data-theme="dark"] .table-wrap th,
+[data-theme="dark"] .table-wrap .date-col,
+[data-theme="dark"] .table-wrap .emp-header{
+  background:var(--surface-2);border-bottom:1px solid var(--border-2);color:var(--text-2);
+}
+[data-theme="dark"] .table-wrap td{border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
+[data-theme="dark"] .table-wrap tr.week-end td{background:rgba(255,255,255,.022)}
+
+/* ---------- бейджи, пилюли, легенда: контур ---------- */
+[data-theme="dark"] .badge{border-color:var(--border-2)}
+[data-theme="dark"] .section-title{color:var(--text-2)}
+[data-theme="dark"] .card-head{border-bottom:1px solid var(--border-2)}
+[data-theme="dark"] .divider{background:var(--border-2)}
+
+/* ---------- скрывающееся меню на ПК ---------- */
+.side-toggle{display:none}
+@media (min-width:1024px){
+  .side-toggle{display:grid}
+  .sidebar{
+    transition:width 240ms var(--eas-out),flex-basis 240ms var(--eas-out),
+               padding 240ms var(--eas-out),opacity 200ms var(--eas-out);
+  }
+  body.side-hidden .sidebar{
+    width:0;flex-basis:0;padding-left:0;padding-right:0;opacity:0;overflow:hidden;
+    border-right-color:transparent;
+  }
+  body.side-hidden .main{max-width:100%}
+  body.side-hidden .content{max-width:100%}
+}
+
+/* ---------- кнопка чата в шапке ---------- */
+[data-theme="dark"] .top-chat{border-color:var(--border-2)}
+[data-theme="dark"] .top-chat:hover{border-color:var(--accent-line);color:var(--accent)}
+.chat-badge{
+  position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;
+  border-radius:999px;background:var(--accent);color:var(--accent-ink);
+  font-size:10px;font-weight:700;line-height:17px;text-align:center;
+  box-shadow:0 0 0 2px var(--surface);
+}
+.chat-badge.hidden{display:none}
+
+/* ---------- пустые состояния и подписи читаются ---------- */
+[data-theme="dark"] .muted,[data-theme="dark"] .empty{color:var(--text-3)}
+[data-theme="dark"] .empty .ic{color:var(--text-disabled)}
+
+/* ============================================================
+   SNBLD Dashboard v5 — part 11: своя система движения (motion)
+
+   Владелец: «найди ВСЕ анимации, которые были, посмотри, что они делают,
+   и перепиши их заново — ты их не меняла».
+
+   Что было (наследие v4): fadeIn .2s ease, sheetUp, popIn .18s,
+   spin .9s, skelPulse 1.5s, pulseDot, toastIn .28s, breathe 2.4s —
+   всё на разных кривых и без общего языка.
+
+   Что стало: один язык движения SNBLD.
+   Токены: --eas-out (светлый вылет), --eas-pop (пружина),
+           --t-fast 120ms / --t-mid 240ms / --t-slow 420ms.
+   Каждая анимация названа snb* — по ней видно, что это наша, а не v4.
+   ============================================================ */
+
+:root{
+  --eas-out:cubic-bezier(.16,1,.3,1);
+  --eas-pop:cubic-bezier(.34,1.56,.64,1);
+  --eas-soft:cubic-bezier(.4,0,.2,1);
+  --t-fast:120ms; --t-mid:240ms; --t-slow:420ms;
+}
+
+/* ---------- 1. затемнение под окном: проявляется, а не мигает ---------- */
+@keyframes snbVeil{from{opacity:0}to{opacity:1}}
+.modal-overlay,.purchase-modal{animation:snbVeil var(--t-mid) var(--eas-soft) both}
+
+/* ---------- 2. само окно: въезжает вверх и раскрывается ---------- */
+@keyframes snbDialog{
+  from{opacity:0;transform:translateY(14px) scale(.965)}
+  to{opacity:1;transform:none}
+}
+.modal,.pm-box{animation:snbDialog var(--t-mid) var(--eas-out) both}
+
+/* ---------- 3. поповер меню: пружиной; на телефоне — лист снизу ---------- */
+@keyframes snbPop{
+  from{opacity:0;transform:translateY(-8px) scale(.94);transform-origin:top right}
+  to{opacity:1;transform:none;transform-origin:top right}
+}
+.popover{animation:snbPop 220ms var(--eas-pop) both}
+@keyframes snbSheetIn{from{transform:translateY(105%)}to{transform:translateY(0)}}
+#userMenu.popover{animation:snbSheetIn 320ms var(--eas-out) both}
+
+/* ---------- 4. вертушки: короче и резче (было .9s) ---------- */
+@keyframes snbSpin{
+  0%{transform:rotate(0deg)}
+  100%{transform:rotate(360deg)}
+}
+.am-spinner,.loader-spinner,[class*="spinner"] svg,.fa-spin{
+  animation:snbSpin 700ms linear infinite;
+}
+
+/* ---------- 5. ожидание: световая волна вместо пульсации ---------- */
+@keyframes snbSweep{
+  0%{background-position:-320px 0}
+  100%{background-position:320px 0}
+}
+/* .skel — скелеты; #scheduleContainer.loading из правила убран:
+   контейнер графика ПОСТОЯННО носит класс .loading, и «волна» крутилась
+   вечно на области 822x558 — это стоило 5-6 fps на графике (замер: 55
+   против 61 при выключенных анимациях). Волна теперь только на .skel. */
+.skel{
+  background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.075),transparent);
+  background-repeat:no-repeat;background-size:320px 100%;
+  animation:snbSweep 1.05s linear infinite;
+}
+
+/* ---------- 6. живые точки статуса: дыхание с ореолом ---------- */
+@keyframes snbDot{
+  /* только opacity + transform: композитор, без перерисовки (box-shadow в кадре
+     стоил ~5 fps на графике при 1080 ячейках) */
+  0%,100%{transform:scale(1);opacity:.55}
+  50%{transform:scale(1.18);opacity:1}
+}
+.rev-dot{animation:snbDot 1.7s var(--eas-soft) infinite}
+.chat-dot{animation:snbDot 1.9s var(--eas-soft) infinite}
+.dot.active{animation:snbDot 1.5s var(--eas-soft) infinite}
+@keyframes snbDotRec{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(248,113,113,0)}
+  45%{transform:scale(1.3);box-shadow:0 0 0 5px rgba(248,113,113,.18)}
+}
+.pm-status.rec .dot{animation:snbDotRec 1.05s var(--eas-soft) infinite}
+
+/* ---------- 7. тосты: подъём с лёгким перелётом ---------- */
+@keyframes snbToast{
+  0%{opacity:0;transform:translateY(16px) scale(.95)}
+  60%{opacity:1;transform:translateY(-2px) scale(1.01)}
+  100%{opacity:1;transform:none}
+}
+.toast{animation:snbToast 300ms var(--eas-out) both}
+
+/* ---------- 8. логотип загрузки: дышит разрядкой букв ---------- */
+@keyframes snbBreath{
+  0%,100%{opacity:.72;letter-spacing:.34em}
+  50%{opacity:1;letter-spacing:.40em}
+}
+.loader-logo{animation:snbBreath 2.6s var(--eas-soft) infinite}
+
+/* ---------- 9. раздел и вид: въезд с выравниванием ---------- */
+@keyframes snbView{
+  from{opacity:0;transform:translateY(10px) scale(.995)}
+  to{opacity:1;transform:none}
+}
+.view-enter{animation:snbView var(--t-slow) var(--eas-out) both}
+
+/* ---------- 10. «сегодня»: своё дыхание вместо бегущей змейки v4 ----------
+   Владелец: «открой выручку — сегодняшний день горит зелёным, вокруг идёт
+   анимированная линия, почему ты это не меняешь». Прежняя змейка — JS-цикл
+   requestAnimationFrame, рисовавший бегущий градиент по рамке. Убрана
+   совсем; вместо неё спокойное дыхание кольца (чистый CSS, без rAF). */
+/* ВАЖНО: анимация box-shadow перерисовывает элемент каждый кадр и стоит
+   дорого. Замер: «выручка» на ПК держала 30 fps, со снятой анимацией — 60.
+   Поэтому кольцо «сегодня» — статичное, а «дыхание» живёт в наложении,
+   у которого анимируется только opacity (композитор, без перерисовки). */
+[data-theme] .rev-day.today-rev,
+[data-theme] .pday.today-rev,
+[data-theme] .day-row.is-today,
+[data-theme] .cal-cell.is-today{animation:none;box-shadow:0 0 0 1px var(--accent)}
+.rev-day.today-rev,.pday.today-rev,.day-row.is-today,.cal-cell.is-today{position:relative}
+/* Второй замер: пульс кольца внутри списка из 30 карточек («выручка» на ПК)
+   заставлял перерисовывать весь список — 38 fps. Кольцо «сегодня» статичное:
+   заметность остаётся, кадры не страдают. Общий вывод — «живое» вешать на
+   изолированные мелкие элементы (точки, полоса, числа), не на элементы внутри
+   длинных списков. */
+.rev-day.today-rev::after,
+.pday.today-rev::after,
+.day-row.is-today::after,
+.cal-cell.is-today::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px var(--accent-line);
+}
+
+/* столбец «сегодня» в таблице: мягкий живой фон вместо бегущей линии */
+@keyframes snbColumn{
+  0%,100%{background-color:rgba(74,222,128,.05)}
+  55%{background-color:rgba(74,222,128,.11)}
+}
+/* Столбец «сегодня»: анимация фона на 37 ячейках стоила 15 fps (замер: 46
+   против 61 при выключенных анимациях) — теперь фон статичный, а «дыхание»
+   живёт в одной ячейке с датой (перерисовка одного узла, не 37). */
+table.schedule td.emp-cell.today-cell{background-color:rgba(74,222,128,.07)}
+table.schedule td.date-name.today-cell{background-color:rgba(74,222,128,.10)}
+
+
+/* ---------- 11. типографская шкала ----------
+   Вместо блока-переопределений дробные rem переписаны в ЦЕЛЫЕ px прямо в
+   источниках (143 объявления в частях 1-10): шкала 10 / 11 / 12 / 13 / 14 /
+   15 / 16 / 17 / 18 / 20 / 24 px. Переопределять их здесь больше не нужно —
+   если появится новый дробный размер, правь его в той части, где он объявлен. */
+
+/* ---------- 12. полоса прокрутки чата больше не наезжает на текст ----------
+   Замер: client 272 / offset 282 = наезд 10 px при padding-right 2 px. */
+#wChatMsgs,#chatMsgs,[class*="chat-msgs"]{
+  padding-right:14px;scrollbar-width:thin;
+  scrollbar-color:var(--border-strong) transparent;
+}
+#wChatMsgs::-webkit-scrollbar,[class*="chat-msgs"]::-webkit-scrollbar{width:8px}
+#wChatMsgs::-webkit-scrollbar-thumb,[class*="chat-msgs"]::-webkit-scrollbar-thumb{
+  background:var(--border-strong);border-radius:99px;
+}
+
+/* ---------- 13. единая шкала радиусов: 10 (управление) / 14 (плитки) / 18 (окна) ---------- */
+[data-theme] .month-nav{border-radius:var(--radius-md)}
+[data-theme] .month-nav .today-btn{border-radius:var(--radius-sm)}
+[data-theme] .kpi,[data-theme] .card,[data-theme] .side-widget,[data-theme] .chat-tile,[data-theme] .w-cmsg{border-radius:var(--radius-md)}
+[data-theme] .icon-btn,[data-theme] .btn{border-radius:var(--radius-sm)}
+
+/* наследие v4 отключено — эти имена больше нигде не используются */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  .modal-overlay,.purchase-modal,.modal,.pm-box,.popover,#userMenu.popover,
+  .toast,.view-enter,.skel,#scheduleContainer.loading,
+  .rev-dot,.chat-dot,.dot.active,.pm-status.rec .dot,.loader-logo{
+    animation:none!important;
+  }
+}
+
+/* ============================================================
+   SNBLD Dashboard v5 — part 12: новый визуал всплывающих окон,
+   микровзаимодействия (ховер, нажатие, фокус), переходы видов.
+
+   Владелец: «добавляй мелких анимаций, больше визуала, легко-
+   весного, нативности; анимации переходов, анимации при наведении;
+   переделай визуал всплывающих окон (по типу прихода и т.д.)».
+
+   Принципы (чтобы не потерять 60 fps):
+   • анимируем только transform / opacity / filter — это композитор,
+     такие кадры не вызывают перерисовку и layout;
+   • ховер-эффекты — только для (hover:hover) and (pointer:fine),
+     на тач-устройствах они не тратят ресурсы;
+   • у всего один словарь движения: --eas-out (плавный выбег),
+     --eas-spring (лёгкий отскок), --eas-soft (дыхание).
+   ============================================================ */
+
+/* ============ A. ВСПЛЫВАЮЩИЕ ОКНА: новый визуал ============ */
+
+/* подложка: глубина + размытие, как у нативных шитов */
+.modal-overlay,.purchase-modal{
+  background:
+    radial-gradient(130% 90% at 50% 0%,rgba(10,13,16,.52),rgba(5,7,9,.80));
+  backdrop-filter:blur(16px) saturate(1.25);
+  -webkit-backdrop-filter:blur(16px) saturate(1.25);
+}
+
+/* панель окна */
+.modal,.pm-box{
+  position:relative;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--surface-2) 88%,transparent) 0%,
+    var(--surface) 46%);
+  border:1px solid var(--border-2);
+  border-radius:var(--radius-xl);
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 1px 0 var(--edge-light),
+    0 0 0 1px rgba(0,0,0,.32);
+  animation:snbDialog var(--t-mid) var(--eas-spring) both;
+  padding:20px 20px 18px;
+}
+.modal{max-height:88dvh;overflow:auto}
+
+/* световая линия по верхней кромке окна */
+.modal::before,.pm-box::before{
+  content:'';position:absolute;inset:0 0 auto 0;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:.9;
+}
+
+/* разовый блик слева-направо при открытии (одна анимация на окно) */
+.pm-box{overflow:hidden}
+.pm-box::after{
+  content:'';position:absolute;top:0;left:-45%;width:45%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.06),transparent);
+  animation:snbSheen 780ms var(--eas-out) 140ms both;
+}
+@keyframes snbSheen{from{transform:translateX(0)}to{transform:translateX(340%)}}
+
+/* заголовок: иконка в акцентной плитке + разделитель под шапкой */
+.modal h3,.pm-box h3{
+  display:flex;align-items:center;gap:11px;
+  font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.25;
+  padding-bottom:14px;margin-bottom:16px;
+  border-bottom:1px solid var(--border);
+}
+.modal h3 .ic,.pm-box h3 .ic{
+  width:34px;height:34px;padding:8px;border-radius:12px;flex:0 0 auto;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  animation:snbIconIn var(--t-mid) var(--eas-spring) both;
+}
+@keyframes snbIconIn{from{transform:scale(.82) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+
+.modal p{font-size:13px;color:var(--text-3);margin-bottom:14px}
+
+/* крупное числовое поле: как в нативных «введи сумму» */
+.modal input,.modal .modal-input{
+  width:100%;min-height:64px;text-align:center;
+  font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--radius-md);
+  transition:border-color .18s,box-shadow .18s,background .18s,transform .18s var(--eas-out);
+}
+.modal input:focus,.modal .modal-input:focus{
+  border-color:var(--accent-line);
+  box-shadow:0 0 0 4px rgba(74,222,128,.13);
+  transform:translateY(-1px);
+}
+
+/* кнопки окна */
+.modal-btns{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:18px}
+.btn-save,.pm-btn-save{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:0 20px;border-radius:var(--radius-md);
+  background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:700;
+  box-shadow:0 8px 20px -12px rgba(74,222,128,.55);
+  transition:filter .18s,transform .14s var(--eas-spring),box-shadow .2s;
+}
+.btn-save:hover,.pm-btn-save:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 12px 26px -12px rgba(74,222,128,.7)}
+.btn-save:active,.pm-btn-save:active{transform:scale(.975)}
+.btn-save .ic,.pm-btn-save .ic{width:17px;height:17px}
+
+.btn-cancel,.pm-clear{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:0 18px;border-radius:var(--radius-md);
+  background:transparent;border:1px solid var(--border);color:var(--text-2);
+  font-size:14px;font-weight:600;
+  transition:background .18s,border-color .18s,color .18s,transform .14s;
+}
+.btn-cancel:hover,.pm-clear:hover{background:var(--surface-2);border-color:var(--border-strong);color:var(--text)}
+.btn-cancel:active,.pm-clear:active{transform:scale(.98)}
+
+/* крестик: поворот при наведении */
+.pm-btn-cancel{
+  position:absolute;top:14px;right:14px;width:36px;height:36px;
+  border-radius:var(--radius-sm);display:grid;place-items:center;
+  background:var(--surface-3);border:1px solid var(--border);color:var(--text-3);
+  transition:transform .26s var(--eas-spring),color .18s,background .18s,border-color .18s;
+}
+.pm-btn-cancel:hover{color:var(--text);transform:rotate(90deg) scale(1.07);border-color:var(--border-strong)}
+.pm-btn-cancel:active{transform:rotate(90deg) scale(.95)}
+
+/* статус-строка и подсказки */
+.pm-status{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 12px;margin-bottom:12px;
+  border-radius:var(--radius-sm);
+  background:var(--surface-2);border:1px solid var(--border);
+  font-size:12px;color:var(--text-3);
+}
+.pm-hint{font-size:12px;color:var(--text-3);margin-top:10px}
+
+/* ряд вторичных действий: пилюли с подъёмом */
+.pm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pm-action{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:40px;padding:0 14px;border-radius:var(--radius-full);
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);
+  font-size:13px;font-weight:600;
+  transition:background .18s,border-color .18s,color .18s,transform .16s var(--eas-spring);
+}
+.pm-action:hover{background:var(--surface-3);border-color:var(--border-strong);color:var(--text);transform:translateY(-1px)}
+.pm-action:active{transform:scale(.97)}
+.pm-action .ic{width:16px;height:16px}
+
+/* ошибка ввода: короткая встряска (нативно и понятно) */
+@keyframes snbShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-5px)}
+  40%{transform:translateX(5px)}
+  60%{transform:translateX(-3px)}
+  80%{transform:translateX(3px)}
+}
+.input-error{animation:snbShake 320ms var(--eas-out) 1;border-color:var(--danger)!important}
+
+/* ============ B. МЕЛКИЕ АНИМАЦИИ И ХОВЕРЫ ============ */
+
+/* базовое: у интерактивных элементов один темп и одна кривая */
+.kpi,.card,.rev-day,.pday,.emp-chip,.chip,.badge,.icon-btn,.btn,.avatar,.ava-sm,
+.side-item,.side-nav button,.bottom-nav button,.w-cmsg,.month-nav button,.today-btn,
+td.emp-cell,.dsheet-row{
+  will-change:auto;
+  transition:
+    transform .18s var(--eas-out),
+    background-color .18s ease,
+    border-color .18s ease,
+    color .18s ease,
+    box-shadow .22s var(--eas-out);
+}
+
+/* иконки внутри кнопок чуть подаются вперёд */
+.side-nav button .ic,.btn .ic,.pm-action .ic,.emp-chip .ic,.month-nav .ic{
+  transition:transform .22s var(--eas-spring);
+}
+
+@media (hover:hover) and (pointer:fine){
+  .kpi:hover{transform:translateY(-2px);border-color:var(--border-strong);
+    box-shadow:var(--shadow-md),inset 0 1px 0 var(--edge-light)}
+  .kpi::after{transition:transform .22s var(--eas-out),opacity .22s}
+  .kpi:hover::after{transform:scaleY(1) scaleX(1.35);opacity:1}
+
+  .card:hover{border-color:var(--border-2);box-shadow:var(--shadow-md),inset 0 1px 0 var(--edge-light)}
+  .card:hover .card-head .ic{transform:scale(1.08)}
+
+  .rev-day:hover,.pday:hover{transform:translateY(-2px);border-color:var(--accent-line);
+    box-shadow:0 8px 18px -12px rgba(0,0,0,.65),inset 0 1px 0 var(--edge-light)}
+  .rev-day:hover .rd-date,.pday:hover .pd-date{color:var(--accent)}
+
+  .emp-chip:hover{transform:translateY(-1px);border-color:var(--border-strong);background:var(--surface-3)}
+  .chip:hover,.badge:hover{transform:translateY(-1px)}
+  .avatar:hover,.ava-sm:hover{transform:scale(1.07);z-index:2;position:relative}
+
+  .side-nav button:hover .ic,.btn:hover .ic,.pm-action:hover .ic{transform:translateX(2px)}
+  .side-nav button:hover{transform:translateX(2px)}
+  .bottom-nav button:hover .ic{transform:translateY(-2px)}
+
+  td.emp-cell:hover{background:var(--surface-3);transform:scale(1.06);position:relative;z-index:2;
+    box-shadow:0 0 0 1px var(--border-strong),0 6px 14px -10px rgba(0,0,0,.7)}
+  .dsheet-row:hover{background:var(--surface-2)}
+  .w-cmsg:hover{background:var(--surface-2);transform:translateX(2px)}
+  .month-nav button:hover{border-color:var(--border-strong);background:var(--surface-3);color:var(--text)}
+  .today-btn:hover{transform:translateY(-1px);border-color:var(--accent-line);color:var(--accent)}
+  .user-chip:hover{transform:translateY(-1px);border-color:var(--border-2)}
+  .icon-btn:hover{transform:translateY(-1px)}
+  .section-title:hover .ic{transform:translateX(3px)}
+  .section-title .ic{transition:transform .22s var(--eas-spring)}
+}
+
+/* нажатие — короткий «щелчок» на любом устройстве */
+.btn:active,.icon-btn:active,.side-item:active,.side-nav button:active,
+.bottom-nav button:active,.emp-chip:active,.rev-day:active,.pday:active,
+.pm-action:active,.month-nav button:active,.today-btn:active{transform:scale(.96)}
+
+/* фокус с клавиатуры — заметный, но не «системный» */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+
+/* ============ C. ПЕРЕХОДЫ ВИДОВ ============ */
+/* въезд содержимого вида: каскадом, чтобы переключение читалось как движение */
+@keyframes snbRiseIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:none}
+}
+.view > *,.anim-view > *{animation:snbRiseIn var(--t-slow) var(--eas-out) both}
+.view > *:nth-child(1),.anim-view > *:nth-child(1){animation-delay:0ms}
+.view > *:nth-child(2),.anim-view > *:nth-child(2){animation-delay:45ms}
+.view > *:nth-child(3),.anim-view > *:nth-child(3){animation-delay:90ms}
+.view > *:nth-child(4),.anim-view > *:nth-child(4){animation-delay:130ms}
+.view > *:nth-child(5),.anim-view > *:nth-child(5){animation-delay:170ms}
+.view > *:nth-child(6),.anim-view > *:nth-child(6){animation-delay:200ms}
+
+/* нативный кроссфейд между видами (View Transitions API, где поддержан) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:snbFadeOut .18s var(--eas-out) both}
+::view-transition-new(root){animation:snbFadeIn .22s var(--eas-out) both}
+@keyframes snbFadeOut{to{opacity:0;transform:scale(.995)}}
+@keyframes snbFadeIn{from{opacity:0;transform:translateY(6px)}}
+
+/* ============ D. БОЛЬШЕ ВИЗУАЛА (статичная красота, без затрат fps) ============ */
+.section-title{position:relative}
+.section-title::before{
+  content:'';width:3px;height:13px;border-radius:99px;
+  background:linear-gradient(180deg,var(--accent),transparent);flex:0 0 auto;
+}
+.kpi::before{
+  content:'';position:absolute;top:-30%;right:-15%;width:120px;height:120px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(74,222,128,.10),transparent 70%);
+}
+.kpi.k-info::before{background:radial-gradient(closest-side,rgba(96,165,250,.10),transparent 70%)}
+.kpi.k-warn::before{background:radial-gradient(closest-side,rgba(251,191,36,.10),transparent 70%)}
+.kpi.k-violet::before{background:radial-gradient(closest-side,rgba(167,139,250,.10),transparent 70%)}
+.card-head{background:linear-gradient(180deg,rgba(255,255,255,.028),transparent)}
+.table-wrap thead th,table.schedule thead th{background:linear-gradient(180deg,var(--surface-2),color-mix(in srgb,var(--surface-2) 60%,transparent))}
+
+/* уважение к «уменьшить движение» */
+@media (prefers-reduced-motion:reduce){
+  .modal,.pm-box,.pm-box::after,.modal h3 .ic,
+  .view > *,.anim-view > *{animation:none!important}
+  .kpi,.card,.rev-day,.pday,.emp-chip,.chip,.badge,.icon-btn,.btn,.avatar,.ava-sm,
+  .side-item,.side-nav button,.bottom-nav button,.w-cmsg,.month-nav button,.today-btn,
+  td.emp-cell,.dsheet-row{transition:none!important}
+}
+
+/* ============================================================
+   SNBLD Dashboard v5 — part 13: устойчивость при 30+ сотрудниках
+   и типографика.
+
+   Владелец: «проверь вёрстку элементов, всё должно работать при 30
+   сотрудниках и больше, ничего не должно вылезать; вот что будет,
+   если 10 сотрудников на смене — как будет выглядеть чат, график».
+
+   Замер детектором переполнения (до правок, 14 человек на смене):
+     .side-col 332 > 312, .weather 331 > 310, .w-top 317 > 282,
+     .w-left 106 > 19 (левая часть погоды схлопнулась в 0),
+     .kpi 224 > 195 (содержимое плитки шире плитки),
+     .month-label 113 > 91.
+   Причина у всех — длинный ряд имён «на смене» и длинные подписи,
+   которые flex отдаёт правому блоку, оставляя левому 0 px.
+
+   Правило правок: у каждого гибкого блока min-width:0 (иначе flex не
+   даёт ему сжиматься), у имён и подписей — перенос или многоточие,
+   у чисел — табличные цифры (цифры не «прыгают» при обновлении).
+   ============================================================ */
+
+/* ---------- 1. Погода: левая часть не схлопывается, имена не раздувают блок ---------- */
+.w-top{gap:10px}
+.w-left{flex:1 1 auto;min-width:0}
+.w-left > div{min-width:0}
+.w-temp{white-space:nowrap;font-size:22px;font-weight:700;letter-spacing:-.03em}
+.w-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-right{flex:0 1 auto;min-width:0;max-width:54%}
+.w-date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-workers{
+  display:flex;justify-content:flex-end;flex-wrap:nowrap;
+  overflow:hidden;min-width:0;max-width:100%;
+}
+#wWorkers > span{flex:0 0 auto}
+.ww-more{
+  flex:0 0 auto;margin-left:2px;padding:1px 7px;border-radius:var(--radius-full);
+  background:var(--surface-3);border:1px solid var(--border);
+  font-size:11px;font-weight:700;color:var(--text-2);cursor:default;
+}
+
+/* ---------- 2. Плитки KPI: содержимое не выходит за плитку ---------- */
+.kpi{min-width:0}
+.kpi-label,.kpi-hint{min-width:0;overflow-wrap:anywhere}
+.kpi-value{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 3. Боковая колонка и виджеты ---------- */
+.side-col{min-width:0}
+.side-col > *{min-width:0;max-width:100%}
+.month-nav{min-width:0}
+.month-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-head h3{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.section-title{min-width:0}
+
+/* ---------- 4. Длинные имена (30+ сотрудников, «Николай Александрович») ---------- */
+.emp-header,.emp-chip,.chip,.badge,.u-name,.brand-name,.dsheet-name,
+.w-cn,.w-ct,.rd-name,.pd-count,.em-name,.cs-title{min-width:0}
+.w-cn{overflow-wrap:anywhere}
+.w-ct,.w-cm .w-ct{overflow-wrap:anywhere;word-break:break-word}
+.emp-header{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp-chip .chip-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.dsheet-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-name,.brand-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* аватары «кто на смене»: переносятся, лишние не растягивают карточку */
+.rd-avatars,.cs-avas,.w-cm-avas{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-width:0}
+.cs-avas{justify-content:flex-start;overflow:hidden}
+.cal-sum{display:flex;gap:8px;align-items:center;min-width:0}
+.cal-sum .cs-title{flex:0 1 auto;min-width:0}
+.cal-sum .cs-avas{flex:0 0 auto}
+
+/* ---------- 5. Типографика: иерархия, табличные цифры, трекинг ---------- */
+/* данные не «прыгают» при обновлении: цифры одной ширины */
+.kpi-value,.w-temp,.rd-amt,.rd-amt-full,.num-tab,.mono,.month-label,.cal-cell,
+.wh-t,.em-stat,.pd-count,table.schedule td,table.schedule th,
+.sc-salary-label,.w-cn,.ww-initial{font-variant-numeric:tabular-nums}
+
+.page-title{font-size:19px;font-weight:600;letter-spacing:-.022em;line-height:1.2}
+.page-sub{font-size:12px;letter-spacing:.005em}
+.kpi-value{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.kpi-label{font-size:12px;letter-spacing:.005em}
+.kpi-hint{font-size:12px}
+.card-head h3{font-size:15px;font-weight:600;letter-spacing:-.012em}
+.section-title{font-size:11px;font-weight:700;letter-spacing:.12em}
+.brand-name{letter-spacing:.16em}
+.brand-sub{letter-spacing:.01em}
+table.schedule thead th{
+  font-size:11px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--text-3);
+}
+table.schedule td.date-name{font-weight:600}
+.w-date{font-size:12px;color:var(--text-2)}
+.w-chat-msgs .w-ct{line-height:1.42}
+.modal h3,.pm-box h3{letter-spacing:-.014em}
+.btn,.btn-save,.btn-cancel,.pm-action,.pm-btn-save{letter-spacing:.005em}
+.badge,.chip{letter-spacing:.005em}
+
+/* ---------- 6. Мобильный: те же правила, но плотнее ---------- */
+@media (max-width:900px){
+  .page-title{font-size:18px}
+  .kpi-value{font-size:21px}
+  .w-right{max-width:46%}
+  .emp-chip .chip-name{max-width:84px}
+  .w-chat-msgs{max-height:168px}
+}
+@media (max-width:420px){
+  .w-right{max-width:42%}
+  .kpi-value{font-size:20px}
+}
+
+/* ---------- 6б. Месяц в закупе/приходе на телефоне ----------
+   Замер: .month-label нужен 117px, давали 91 → «Сентябр…». Кнопки компактнее,
+   подпись целиком. На 390px: 36+36+62+72+117+отступы = 355 < 366 ✓ */
+@media (max-width:480px){
+  .month-nav{gap:6px}
+  .month-nav button{padding:0 10px}
+  .month-nav .today-btn{padding:0 11px;font-size:12px;min-height:36px}
+  .month-label{font-size:13px;letter-spacing:-.01em}
+}
+
+/* ---------- 7. Таблица при 30 сотрудниках: ничего не «съезжает» ---------- */
+.table-wrap,table.schedule{max-width:100%}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+table.schedule td.emp-cell,table.schedule td.date-name{white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){ #wWorkers > span{transition:none!important} }
+
+/* ============================================================
+   SNBLD Dashboard v5 — part 14: визуальный слой (продолжение).
+
+   Владелец: «сама продолжай улучшения визуала».
+
+   Что здесь:
+   1) живой фон — «аврора» из двух медленных пятен (только transform);
+   2) полоса загрузки сверху — отклик на каждый запрос (нативно);
+   3) тосты: плитка с иконкой + полоса времени жизни;
+   4) плитки-иконки в шапках карточек и меню профиля;
+   5) таблица: липкая шапка, зебра, подсветка строки под курсором;
+   6) чат: пузыри с «хвостом», аккуратные имена, живое поле ввода;
+   7) нижняя навигация: активная пилюля с подсветкой;
+   8) пустые состояния, выделение текста, скроллбары.
+
+   Все анимации — transform/opacity (композитор). Приёмка: 60 fps.
+   ============================================================ */
+
+/* ---------- 1. фон ---------- */
+/* ---------- 1. фон: статичные мягкие пятна + одно медленное ----------
+   ЗАМЕР (2 ядра VPS, headless Chrome): полноэкранный блюр роняет 60 → 7 fps,
+   анимированные пятна 600px — 60 → 29/40 fps. Поэтому пятна СТАТИЧНЫЕ
+   (один раз отрисовались, дальше не стоят ничего), а «живое» — одно маленькое
+   пятно 160px, только transform. Порог приёмки владельца — 60 fps. */
+.bg-aurora{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.85;
+}
+.bg-aurora i{position:absolute;display:block;border-radius:50%}
+.bg-aurora i:nth-child(1){
+  width:620px;height:620px;left:-180px;top:-220px;
+  background:radial-gradient(closest-side,rgba(74,222,128,.30),rgba(74,222,128,.07) 55%,transparent 76%);
+}
+.bg-aurora i:nth-child(2){
+  width:520px;height:520px;right:-160px;top:6%;
+  background:radial-gradient(closest-side,rgba(240,180,41,.22),rgba(240,180,41,.05) 55%,transparent 76%);
+}
+.bg-aurora i:nth-child(3){
+  width:420px;height:420px;left:26%;bottom:-120px;
+  background:radial-gradient(closest-side,rgba(96,165,250,.18),transparent 74%);
+}
+/* подсветка верхней кромки: тонкая изумрудная линия, статичная */
+body::after{
+  content:'';position:fixed;left:0;right:0;top:0;height:1px;z-index:200;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--accent-line) 22%,rgba(240,180,41,.35) 62%,transparent);
+  opacity:.5;
+}
+/* Живой вариант фона — ЗАГОТОВКА, по умолчанию выключен.
+   Включение: body.bg-motion. Замер на сервере без GPU: любое анимированное
+   пятно стоит ~30 fps (60 → 29/41), на машине с видеокартой обычно бесплатно.
+   Включу по слову владельца. */
+body.bg-motion .bg-aurora i:nth-child(1){will-change:transform;animation:snbAur1 44s var(--eas-soft) infinite alternate}
+body.bg-motion .bg-aurora i:nth-child(2){will-change:transform;animation:snbAur2 58s var(--eas-soft) infinite alternate}
+body.bg-motion .bg-aurora i:nth-child(3){will-change:transform;animation:snbAur3 52s var(--eas-soft) infinite alternate}
+@keyframes snbAur1{from{transform:translate3d(0,0,0)}to{transform:translate3d(46px,30px,0)}}
+@keyframes snbAur2{from{transform:translate3d(0,0,0)}to{transform:translate3d(-38px,26px,0)}}
+@keyframes snbAur3{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,-24px,0)}}
+
+[data-theme="light"] .bg-aurora{opacity:.4}
+
+/* ---------- 2. полоса загрузки ---------- */
+.snb-progress{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:600;pointer-events:none;
+  opacity:0;transition:opacity .24s ease;overflow:hidden;
+}
+.snb-progress.on{opacity:1}
+.snb-progress i{
+  display:block;height:100%;width:45%;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+/* анимация включается только когда полоса реально видима */
+.snb-progress.on i{animation:snbLoad 1.15s var(--eas-soft) infinite}
+@keyframes snbLoad{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(320%)}
+}
+
+/* ---------- 3. тосты: плитка с иконкой + полоса времени ---------- */
+.toast{position:relative;padding-left:50px;overflow:hidden}
+.toast::before{
+  content:'';position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border-radius:9px;
+  background-color:var(--accent-soft);
+  background-repeat:no-repeat;background-position:center;background-size:15px 15px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6.5L9.5 17 4 11.5'/%3E%3C/svg%3E");
+  border:1px solid var(--accent-line);
+}
+.toast-error::before{
+  background-color:rgba(248,113,113,.14);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f87171' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8v5'/%3E%3Cpath d='M12 16.5h.01'/%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E");
+  border-color:rgba(248,113,113,.3);
+}
+.toast::after{
+  content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transform-origin:0 50%;animation:snbToastLife 3s linear forwards;
+}
+.toast-error::after{background:linear-gradient(90deg,var(--danger),#b91c1c)}
+@keyframes snbToastLife{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* ---------- 4. плитки-иконки в шапках и меню ---------- */
+.card-head h3 .ic{
+  width:28px;height:28px;padding:6px;border-radius:9px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.popover{padding:8px}
+.pop-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 11px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;color:var(--text-2);
+  transition:background .16s ease,color .16s ease,transform .18s var(--eas-out);
+}
+.pop-item .ic{
+  width:28px;height:28px;padding:6px;border-radius:9px;flex:0 0 auto;
+  background:var(--surface-3);border:1px solid var(--border);color:var(--text-3);
+  transition:color .16s ease,border-color .16s ease,transform .2s var(--eas-spring);
+}
+.pop-item:hover{background:var(--surface-3);color:var(--text)}
+.pop-item:hover .ic{color:var(--accent);border-color:var(--accent-line);transform:scale(1.06)}
+.pop-item.is-danger{color:var(--text-2)}
+.pop-item.is-danger:hover{background:rgba(248,113,113,.12);color:var(--danger)}
+.pop-item.is-danger:hover .ic{color:var(--danger);border-color:rgba(248,113,113,.35)}
+.pop-sep{height:1px;background:var(--border);margin:6px 4px}
+
+/* ---------- 5. таблица: липкая шапка, зебра, строка под курсором ---------- */
+@media (min-width:1024px){
+  table.schedule thead th{position:sticky;top:0;z-index:6}
+  table.schedule thead th{background:var(--surface-2);box-shadow:inset 0 -1px 0 var(--border-2)}
+}
+table.schedule tbody tr:nth-child(even) td.emp-cell{background:rgba(255,255,255,.014)}
+table.schedule tbody tr:hover td.emp-cell{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+table.schedule tbody tr:hover td.date-name{color:var(--accent)}
+table.schedule td.date-name{transition:color .16s ease,background-color .16s ease}
+
+/* ---------- 6. чат ---------- */
+.w-cmsg{border-radius:14px 14px 14px 5px}
+.w-cmsg.mine{
+  border-radius:14px 14px 5px 14px;
+  background:linear-gradient(180deg,var(--accent-soft-2),var(--accent-soft));
+}
+.w-cn{display:flex;align-items:center;gap:6px}
+.w-cn::before{
+  content:'';width:6px;height:6px;border-radius:50%;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--accent),var(--success));
+  box-shadow:0 0 6px rgba(74,222,128,.5);
+}
+.w-chat-row input:focus,.w-chat-row textarea:focus{
+  border-color:var(--accent-line);box-shadow:var(--ring);outline:none;
+}
+.chat-tile{position:relative}
+.chat-tile::before{
+  content:'';position:absolute;inset:0 0 auto 0;height:2px;border-radius:inherit;
+  background:linear-gradient(90deg,transparent,var(--accent-line),transparent);
+}
+
+/* ---------- 7. нижняя навигация ---------- */
+.bottom-nav button.active{background:linear-gradient(180deg,var(--accent-soft),transparent 72%)}
+.bottom-nav button.active::after{
+  width:26px;height:3px;border-radius:0 0 4px 4px;
+  box-shadow:0 0 10px rgba(74,222,128,.55);
+}
+.bottom-nav button{position:relative}
+
+/* ---------- 8. мелочи ---------- */
+::selection{background:var(--accent-soft-2);color:var(--text)}
+.empty .ic{
+  width:44px;height:44px;padding:11px;border-radius:14px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-3);
+}
+.badge{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.avatar,.ava-sm{box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+.side-widget{position:relative;overflow:hidden}
+.weather::before{
+  content:'';position:absolute;top:-40%;right:-25%;width:150px;height:150px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(96,165,250,.12),transparent 70%);
+}
+
+@media (prefers-reduced-motion:reduce){
+  .bg-aurora i,.snb-progress i,.toast::after{animation:none!important}
+  .bg-aurora{opacity:.4}
+}
+
+/* ============================================================
+   SNBLD Dashboard v5 — part 15: адаптивность, нативность, устойчивость.
+
+   Владелец: «на мобиле всплывающие окна не помещаются в ширину экрана...
+   продолжай визуал прокачивать! адаптивность и нативность!»
+
+   РАЗОБРАННЫЙ БАГ: декоративный блик у виджета погоды (`.weather::before`,
+   right:-25%) вылезал за правый край, а `.weather` не обрезал его →
+   документ становился шире экрана на 88px (438 против 350) → вся мобильная
+   страница прокручивалась вбок, а окна (position:fixed) съезжали в сторону.
+   Лечение: хост обрезает декор + страховка overflow-x:clip на мобиле.
+   ============================================================ */
+
+/* ---------- 1. декор не имеет права расширять страницу ---------- */
+.weather,.side-widget,.chat-tile,.w-left,.w-right{
+  position:relative;overflow:hidden;
+}
+.chat-badge{overflow:visible}                      /* бейджу нужно чуть выходить за кнопку */
+
+/* страховка: любой декор, торчащий за край, не даёт боковой прокрутки.
+   clip (не hidden) — не создаёт контейнер прокрутки, sticky внутри работает. */
+@media (max-width:1023px){
+  html,body{overflow-x:clip}
+}
+
+/* ---------- 2. нативность на тач-устройствах ---------- */
+button,.btn,.icon-btn,.emp-chip,.chip,.badge,.side-item,.tabs button,.pill,
+.bottom-nav button,.week-strip *,.w-hourly *,.table-wrap *{
+  touch-action:manipulation;                        /* убирает задержку и зум по двойному тапу */
+}
+button,.btn,.icon-btn,.emp-chip,.chip,.side-item,.tabs button,.bottom-nav button{
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+input,textarea{-webkit-user-select:text;user-select:text}
+
+/* горизонтальные ленты: родная инерция, скрытая полоса, прилипание */
+.week-strip,.w-hourly,.w-chat-msgs{
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  scrollbar-width:none;
+}
+/* Таблица графика — единственная двухосевая прокрутка на странице.
+   С `contain` она «залипала»: прокрутив таблицу до конца, страницу было уже
+   не проскроллить (владелец: «проскроллил график вниз — обратно наверх не могу»).
+   По вертикали отдаём прокрутку странице — она докручивается до конца и уходит выше. */
+.table-wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto;overscroll-behavior-x:contain}
+.week-strip::-webkit-scrollbar,.w-hourly::-webkit-scrollbar,.w-chat-msgs::-webkit-scrollbar{
+  width:0;height:0;
+}
+.wh-item{scroll-snap-align:start}
+
+/* ---------- 3. окна на узких экранах (320–380px) ---------- */
+@media (max-width:380px){
+  .modal-overlay{padding:8px}
+  .modal,.pm-box{border-radius:18px}
+  .modal{padding:18px 15px 16px}
+  .pm-box{padding:16px 14px}
+  .modal h3{font-size:16px}
+  .modal-btns{gap:8px}
+  .modal-btns > button{flex:1 1 calc(50% - 4px);min-height:46px}
+  .pm-btns{gap:8px}
+  .pm-btn-save,.pm-clear{flex:1 1 100%}
+  .pm-action{flex:1 1 calc(50% - 4px)}
+  .modal-input{font-size:26px}
+  .bottom-nav button{font-size:10px}
+  .emp-chip{padding:5px 9px;font-size:12px}
+}
+
+/* совсем узкий экран */
+@media (max-width:330px){
+  .modal,.pm-box{border-radius:16px}
+  .modal{padding:16px 12px 14px}
+  .modal-btns > button{flex:1 1 100%}
+  .pm-action{flex:1 1 100%}
+  .kpi-row{grid-template-columns:1fr}
+}
+
+/* ---------- 4. окна на низком экране (альбомная ориентация) ---------- */
+@media (max-height:560px){
+  .modal,.pm-box{max-height:94dvh}
+  .modal h3{margin-bottom:8px}
+  .modal-btns{margin-top:10px}
+}
+
+/* ---------- 5. боковые вырезы в альбомной ориентации ---------- */
+@media (orientation:landscape) and (max-width:900px){
+  .modal-overlay,.purchase-modal{
+    padding-left:calc(10px + env(safe-area-inset-left,0px));
+    padding-right:calc(10px + env(safe-area-inset-right,0px));
+  }
+  .bottom-nav{
+    padding-left:calc(6px + env(safe-area-inset-left,0px));
+    padding-right:calc(6px + env(safe-area-inset-right,0px));
+  }
+}
+
+/* ---------- 6. окна: внутренняя прокрутка и удобный низ ---------- */
+.modal,.pm-box{overflow-y:auto;overscroll-behavior:contain}
+.modal-btns,.pm-btns{padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}
+.pm-textarea{min-height:96px;resize:vertical}
+
+/* ============================================================
+   SNBLD Dashboard v5 — part 16: визуал по плану.
+
+   Плитки KPI, виджеты правой колонки (погода, итоги месяца),
+   чипы сотрудников, пустые состояния, заголовки секций.
+   Всё «плоское + свет по кромкам», без теней в кадре (60 fps).
+   ============================================================ */
+
+/* ---------- 1. плитки KPI: иерархия и иконка в плитке ---------- */
+.kpi-label{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text-3);
+}
+.kpi-label .ic{
+  width:26px;height:26px;padding:5px;border-radius:8px;flex:0 0 auto;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+}
+.kpi-value{
+  font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+.kpi-hint{font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:6px}
+.kpi-hint::before{
+  content:'';width:5px;height:5px;border-radius:50%;flex:0 0 auto;
+  background:var(--accent-line);
+}
+.kpi:hover .kpi-hint::before{background:var(--accent)}
+
+/* ---------- 2. погода: крупная температура, чипы людей, лента часов ---------- */
+.w-temp{
+  font-size:30px;font-weight:700;letter-spacing:-.035em;line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.w-desc{font-size:12px;color:var(--text-2);margin-top:3px}
+.w-date{
+  font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--text-3);white-space:nowrap;
+}
+.w-workers{
+  display:flex;align-items:center;gap:6px;justify-content:flex-end;
+  min-width:0;overflow:hidden;
+}
+.w-workers > span{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.ww-initial{
+  width:18px;height:18px;border-radius:50%;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:var(--surface-3);border:1px solid var(--border-2);
+  font-size:9px;font-weight:700;color:var(--text-2);
+  font-variant-numeric:tabular-nums;
+}
+.w-workers > span > span:last-child{
+  font-size:11px;font-weight:600;color:var(--text-2);
+  max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ww-more{
+  padding:2px 7px;border-radius:999px;flex:0 0 auto;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.wh-item{
+  flex:0 0 auto;min-width:56px;padding:8px 9px;border-radius:11px;
+  background:var(--surface-3);border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:border-color .18s ease,transform .18s var(--eas-out),background .18s ease;
+}
+.wh-item:hover{border-color:var(--border-strong);transform:translateY(-2px);background:var(--surface-2)}
+.wh-t{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.wh-rain{font-size:10px;font-weight:600;color:var(--info);font-variant-numeric:tabular-nums}
+
+/* ---------- 3. итоги месяца: строки с точечными разделителями ---------- */
+.side-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:9px 2px;border-radius:8px;
+  font-size:12px;color:var(--text-3);
+  transition:background .16s ease,color .16s ease;
+}
+.side-row + .side-row{border-top:1px dashed var(--border)}
+.side-row b{
+  font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.side-row:hover{background:var(--surface-2);color:var(--text-2)}
+.side-row:hover b{color:var(--accent)}
+
+/* ---------- 4. чипы сотрудников ---------- */
+.emp-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 11px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);
+  font-size:12px;font-weight:500;
+  transition:border-color .18s ease,color .18s ease,background .18s ease,transform .18s var(--eas-out);
+}
+.emp-chip::before{
+  content:'';width:6px;height:6px;border-radius:50%;flex:0 0 auto;
+  background:var(--border-strong);
+  transition:background .18s ease,transform .2s var(--eas-spring);
+}
+.emp-chip:hover{color:var(--text);border-color:var(--border-strong);transform:translateY(-1px)}
+.emp-chip.active{
+  color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft);
+}
+.emp-chip.active::before{background:var(--accent);transform:scale(1.15)}
+
+/* ---------- 5. заголовки секций ---------- */
+.section-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-3);
+}
+.section-title .ic{color:var(--accent-line)}
+.section-title::before{
+  content:'';width:3px;height:13px;border-radius:2px;
+  background:linear-gradient(180deg,var(--accent),transparent);
+}
+
+/* ---------- 6. пустые состояния ---------- */
+.empty{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:26px 18px;border-radius:var(--radius-md);
+  background:var(--surface-2);border:1px dashed var(--border-2);
+  text-align:center;
+}
+.empty .ic{
+  width:44px;height:44px;padding:11px;border-radius:14px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  margin-bottom:2px;
+}
+.empty h4{font-size:14px;font-weight:600;color:var(--text)}
+.empty p{font-size:12px;color:var(--text-3);line-height:1.45;max-width:34ch;margin:0}
+
+/* ---------- 7. аккуратные подписи в таблице и легенде ---------- */
+table.schedule th{
+  font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--text-3);
+}
+.legend,.dash-legend{font-size:11px;color:var(--text-3)}
+.legend .ic,.dash-legend .ic{width:14px;height:14px}
+
+/* ---------- 8. нижнее меню: подписи и активный пульс ---------- */
+.bottom-nav button span{font-size:11px;font-weight:600;letter-spacing:.005em}
+.bottom-nav button.active .ic{transform:translateY(-1px) scale(1.06)}
+.bottom-nav .ic{transition:transform .22s var(--eas-spring)}
+
+@media (prefers-reduced-motion:reduce){
+  .wh-item,.emp-chip,.bottom-nav .ic{transition:none!important;transform:none!important}
+}
+
+/* ============================================================
+   SNBLD Dashboard v5 — part 17: интерактивность плиток.
+
+   Владелец: «больше интерактивности, плитки должны быть кликабельные,
+   больше информации!».
+
+   Любая цифра на странице становится точкой входа: клик по плитке KPI,
+   строке «Итоги месяца» или виджету погоды открывает лист с раскладкой
+   (сколько, среднее, максимум, разбивка по дням и людям).
+   ============================================================ */
+
+/* ---------- 1. аффорданс: видно, что можно нажать ---------- */
+.kpi,.side-row,.weather,.chip{cursor:pointer}
+.kpi{transition:transform .2s var(--eas-out),border-color .2s ease,background .2s ease,box-shadow .24s ease}
+.kpi:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+.kpi:focus-visible,.side-row:focus-visible,.weather:focus-visible,.chip:focus-visible{
+  outline:2px solid var(--accent-line);outline-offset:2px;
+}
+.kpi:active{transform:translateY(0) scale(.995)}
+.side-row:active,.weather:active{opacity:.9}
+
+/* стрелка-подсказка у плиток и строк (появляется при наведении) */
+.kpi-label,.side-row{position:relative}
+.kpi-label::after,.side-row::after{
+  content:'';width:14px;height:14px;flex:0 0 auto;margin-left:auto;
+  background-color:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/14px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/14px no-repeat;
+  opacity:0;transform:translateX(-3px);
+  transition:opacity .18s ease,transform .2s var(--eas-out);
+}
+.kpi-label{display:flex;align-items:center;width:100%}
+.kpi:hover .kpi-label::after,.kpi:focus-visible .kpi-label::after,
+.side-row:hover::after,.side-row:focus-visible::after{opacity:.75;transform:translateX(0)}
+
+/* ---------- 2. лист подробностей ---------- */
+[data-theme] .ks-overlay{
+  position:fixed;inset:0;z-index:450;
+  display:flex;align-items:center;justify-content:center;padding:14px;
+  background:rgba(6,8,10,.62);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  animation:snbDialogIn .24s var(--eas-out) both;
+}
+[data-theme] .ks-overlay.hidden{display:none}
+@keyframes snbDialogIn{from{opacity:0}to{opacity:1}}
+[data-theme] .ks-box{
+  position:relative;width:100%;max-width:520px;max-height:86dvh;
+  display:flex;flex-direction:column;overflow:hidden;
+  border-radius:20px;border:1px solid var(--border-2);
+  background:linear-gradient(180deg,var(--surface-2),var(--surface));
+  box-shadow:0 34px 80px -34px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.05);
+  animation:snbDialogUp .34s var(--eas-spring) both;
+}
+@keyframes snbDialogUp{from{opacity:0;transform:translate3d(0,18px,0) scale(.98)}to{opacity:1;transform:none}}
+[data-theme] .ks-box::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent) 30%,rgba(240,180,41,.5) 70%,transparent);
+}
+
+/* шапка */
+.ks-head{display:flex;align-items:flex-start;gap:12px;padding:18px 18px 12px;flex:0 0 auto}
+.ks-head .ic-tile{
+  width:34px;height:34px;padding:8px;border-radius:11px;flex:0 0 auto;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+}
+.ks-head h3{font-size:17px;font-weight:700;letter-spacing:-.02em;margin:0 0 3px}
+.ks-head p{margin:0;font-size:12px;color:var(--text-3)}
+.ks-close{
+  margin-left:auto;width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+  background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);
+  display:grid;place-items:center;
+  transition:color .18s ease,border-color .18s ease,transform .2s var(--eas-spring);
+}
+.ks-close:hover{color:var(--danger);border-color:rgba(248,113,113,.4);transform:rotate(90deg)}
+
+/* крупные цифры листа */
+.ks-stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;
+  padding:0 18px 12px;flex:0 0 auto;
+}
+.ks-stat{
+  padding:10px 11px;border-radius:12px;
+  background:var(--surface-3);border:1px solid var(--border);
+}
+.ks-stat span{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:4px}
+.ks-stat b{font-size:17px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text)}
+.ks-stat.accent b{color:var(--accent)}
+
+/* тело: прокручиваемая раскладка */
+.ks-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 16px}
+.ks-list{display:flex;flex-direction:column;gap:2px}
+.ks-row{
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;
+  padding:11px 8px;min-height:46px;border-radius:8px;position:relative;
+  transition:background .16s ease;
+}
+.ks-row:hover{background:var(--surface-3)}
+.ks-row + .ks-row{border-top:1px solid var(--border)}
+.ks-row .ks-name{font-size:13px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ks-row .ks-name i{font-style:normal;color:var(--text-3);font-size:11px;margin-left:8px}
+.ks-row .ks-val{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ks-bar{grid-column:1 / -1;height:3px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:2px}
+.ks-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transform-origin:0 50%}
+.ks-row.top .ks-val{color:var(--accent)}
+.ks-row.me .ks-name{color:var(--text);font-weight:600}
+
+/* мини-календарь заполненных дней */
+.ks-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:2px 0 6px}
+.ks-cal .dow{font-size:10px;font-weight:600;color:var(--text-3);text-align:center;text-transform:lowercase}
+.ks-cal .d{
+  aspect-ratio:1;border-radius:8px;display:grid;place-items:center;
+  font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;
+  background:var(--surface-3);border:1px solid transparent;color:var(--text-3);
+}
+.ks-cal .d.has{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.ks-cal .d.today{outline:2px solid var(--accent);outline-offset:-2px;color:var(--text)}
+.ks-cal .d.empty{background:transparent;border-color:transparent}
+
+.ks-empty{padding:22px 8px;text-align:center;color:var(--text-3);font-size:13px}
+.ks-foot{
+  flex:0 0 auto;padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--border);font-size:11px;color:var(--text-3);
+}
+
+/* ---------- 3. узкие экраны ---------- */
+@media (max-width:420px){
+  [data-theme] .ks-box{max-height:90dvh;border-radius:18px}
+  .ks-head{padding:15px 14px 10px}
+  .ks-head h3{font-size:16px}
+  .ks-stats{padding:0 14px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ks-stat b{font-size:16px}
+  .ks-body{padding:0 14px 14px}
+  .ks-foot{padding:9px 14px calc(11px + env(safe-area-inset-bottom,0px))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  [data-theme] .ks-overlay,[data-theme] .ks-box{animation:none!important}
+  .kpi-label::after,.side-row::after{transition:none!important}
+}
+
+/* ============================================================
+   SNBLD Dashboard v5 — part 18: масштаб под большой монитор.
+
+   Владелец: «поработай над масштабом на моём 2К мониторе, на ПК всё очень мелкое».
+
+   Два слоя:
+   1) авто-масштаб интерфейса по ширине экрана (scale.js), плюс ручной
+      регулятор в меню профиля — «Авто» и шаги по 5 %;
+   2) на широких экранах используем место по-настоящему: шире правая колонка,
+      просторнее полосы, выше график и таблица, крупнее подписи.
+
+   ВАЖНО про масштаб: медиазапросы считают ширину ОКНА (без масштаба), а макет
+   внутри zoom уже сжат. Поэтому правила «широкий макет» висят на классах
+   html.ui-wide / html.ui-xwide, которые ставит scale.js по фактической ширине
+   макета (ширина окна ÷ масштаб). Иначе на 2К с масштабом 130 % правила
+   срабатывали по 2560, а места в макете было всего 1969 — правую колонку
+   выдавливало за экран.
+   ============================================================ */
+
+/* ---------- 1. ручной регулятор масштаба в меню профиля ---------- */
+.scale-row{padding:10px 12px 8px}
+.scale-row .sr-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.scale-row .sr-top .ic{width:15px;height:15px;color:var(--text-3);flex:0 0 auto}
+.scale-row .sr-top span{font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.01em}
+.scale-row .sr-top b{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.scale-ctl{display:flex;align-items:center;gap:6px}
+.scale-ctl button{
+  height:30px;min-width:30px;padding:0 9px;border-radius:9px;flex:0 0 auto;
+  background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);
+  font-size:12px;font-weight:600;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:color .16s ease,border-color .16s ease,background .16s ease,transform .18s var(--eas-spring);
+}
+.scale-ctl button:hover{color:var(--text);border-color:var(--border-strong);transform:translateY(-1px)}
+.scale-ctl button:active{transform:translateY(0) scale(.97)}
+.scale-ctl button:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+.scale-ctl button.on{border-color:var(--accent-line);color:var(--accent);background:var(--accent-soft)}
+.scale-ctl .sr-track{
+  flex:1 1 auto;height:4px;border-radius:99px;background:var(--surface-3);overflow:hidden;position:relative;
+}
+.scale-ctl .sr-track i{
+  position:absolute;inset:0 auto 0 0;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .26s var(--eas-out);
+}
+
+/* ---------- 2. широкий макет (классы ставит scale.js) ---------- */
+
+/* макет от 1400 CSS px: просторнее поля и колонки */
+html.ui-wide{--shell-max:1600px}
+/* широкая таблица графика не имеет права выдавливать правую колонку за экран:
+   у флекс-элемента по умолчанию min-width:auto — снимаем, скролл живёт внутри таблицы */
+html.ui-wide .views{min-width:0}
+html.ui-wide .views > *{min-width:0}
+html.ui-wide .content{padding-left:26px;padding-right:26px;grid-template-columns:minmax(0,1fr) 352px}
+html.ui-wide .kpi-row{gap:12px}
+html.ui-wide .kpi{padding:15px 16px;border-radius:16px}
+html.ui-wide .kpi-value{font-size:clamp(24px,1.35vw,30px)}
+html.ui-wide .side-row{padding-top:11px;padding-bottom:11px}
+html.ui-wide .side-row b{font-size:16px}
+html.ui-wide .weather .w-temp{font-size:34px}
+html.ui-wide .chart-box,html.ui-wide .chart-wrap{min-height:280px}
+
+/* макет от 1700 CSS px: потолка ширины нет, места хватает с запасом */
+html.ui-xwide{--shell-max:100%}
+html.ui-xwide .content{grid-template-columns:minmax(0,1fr) 396px}
+html.ui-xwide .kpi-value{font-size:clamp(26px,1.25vw,33px)}
+html.ui-xwide .card{padding:20px 22px}
+html.ui-xwide .side-widget{padding:16px 18px}
+html.ui-xwide .sch-table th,html.ui-xwide .sch-table td{padding-top:12px;padding-bottom:12px}
+html.ui-xwide .emp-cell{min-width:190px}
+html.ui-xwide .chat-tile{min-height:200px}
+/* подписи и цифры крупнее — читаемость с расстояния */
+html.ui-xwide .section-title{font-size:12px;letter-spacing:.08em}
+html.ui-xwide .side-row span{font-size:13px}
+html.ui-xwide .side-row b{font-size:17px}
+html.ui-xwide .ks-stat b{font-size:18px}
+html.ui-xwide .emp-filter .emp-chip{font-size:13px}
+
+/* ---------- 2.1. что можно прокрутить — видно ---------- */
+/* таблица графика (37 колонок) и лента сотрудников скроллятся вбок; раньше это
+   читалось как «обрезано справа». Мягкое затухание у правой кромки говорит
+   «дальше есть» и ничего не перекрывает (pointer-events:none). */
+.schedule-scroll,.table-wrap,.emp-filter{position:relative}
+.schedule-scroll::after,.table-wrap::after,.emp-filter.is-scrollable::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--surface) 85%);
+  opacity:.9;z-index:2;
+}
+html[data-theme="light"] .schedule-scroll::after,
+html[data-theme="light"] .table-wrap::after,
+html[data-theme="light"] .emp-filter.is-scrollable::after{
+  background:linear-gradient(90deg,transparent,var(--surface-2) 85%);
+}
+
+/* ---------- 2.2. длинный список сотрудников можно свернуть ---------- */
+html.ui-wide .mgmt-list{transition:max-height .3s var(--eas-out)}
+html.ui-wide .mgmt.mgmt-collapsed .mgmt-list{max-height:0!important;overflow:hidden}
+.mgmt-toggle{
+  margin-left:auto;height:26px;padding:0 10px;border-radius:8px;
+  background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);
+  font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+  transition:color .16s ease,border-color .16s ease;
+}
+.mgmt-toggle:hover{color:var(--text);border-color:var(--border-strong)}
+.mgmt-title{display:flex;align-items:center;gap:8px}
+
+/* ---------- 3. широкий экран: радиус блюра меньше ---------- */
+/* стекло на тёмной теме выглядит так же, а стоит дешевле:
+   замер 2560×1440 — 34–38 fps → 41–43 fps при 12 слоях блюра */
+@media (min-width:1900px){
+  .topbar{backdrop-filter:blur(11px) saturate(1.35);-webkit-backdrop-filter:blur(11px) saturate(1.35)}
+  .bottom-nav{backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
+  .sidebar{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+  .toast{backdrop-filter:blur(9px) saturate(1.25);-webkit-backdrop-filter:blur(9px) saturate(1.25)}
+  .modal-overlay,.purchase-modal,.ks-overlay{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+}
+
+/* ---------- 3.1. каркас панели: прокрутка только внутри .main ---------- */
+/* Было ДВА вложенных вертикальных скроллера — страница и .main, и оба с запретом
+   передачи прокрутки. В режиме «списком» это давало «прокрутил вниз — наверх уже
+   не вернуться»: события уходили то в один, то в другой. Теперь прокрутка одна —
+   внутри .main (как в настольных приложениях), страница не скроллится вовсе. */
+/* clip, а не hidden: hidden всё ещё разрешает ПРОГРАММНУЮ прокрутку, и код
+   «прокрутить к сегодняшнему дню» (scrollIntoView) уводил корень за экран —
+   а вернуть его вручную уже нельзя, потому что прокрутка запрещена. */
+html.dash-app{height:100%;overflow:clip}
+html.dash-app body{height:100%;overflow:clip;overscroll-behavior:none}
+html.dash-app .app{height:100dvh;min-height:0;overflow:clip}
+html.dash-app .main{
+  height:100%;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;
+}
+@media (min-width:1024px){
+  /* сайдбар не растягивается на всю высоту контента (из-за этого .app вырастал
+     выше окна и появлялся второй скроллбар страницы) */
+  html.dash-app .sidebar{align-self:flex-start;height:100dvh;overflow-y:auto;overscroll-behavior-y:auto}
+}
+
+/* ---------- 4. низкие экраны (ноутбук 1366×768) не ломать ---------- */
+@media (min-height:560px) and (max-height:820px){
+  html.ui-wide .chart-box,html.ui-wide .chart-wrap{min-height:230px}
+  html.ui-wide .content{grid-template-columns:minmax(0,1fr) 330px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .scale-ctl .sr-track i{transition:none!important}
+}
+
+/* ============================================================
+   SNBLD Dashboard v5 — страница входа (тот же дизайн-язык)
+   ============================================================ */
+
+body{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100dvh;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));
+}
+
+/* переключатель темы в углу */
+.login-theme{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:20}
+
+.auth-wrap{width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:2}
+
+.auth-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-lg),inset 0 1px 0 rgba(255,255,255,.04);
+  padding:26px 22px 22px;
+  position:relative;overflow:hidden;
+}
+.auth-card::before{
+  content:'';position:absolute;inset:0 0 auto 0;height:120px;pointer-events:none;
+  background:radial-gradient(70% 100% at 50% 0%,var(--accent-soft),transparent 70%);
+}
+.auth-card>*{position:relative}
+
+.card-logo{display:flex;justify-content:center;margin-bottom:14px}
+.card-logo img{height:52px;width:auto;object-fit:contain}
+
+.auth-card h1{font-size:1.3rem;font-weight:700;letter-spacing:-.02em;text-align:center;margin-bottom:4px}
+.auth-card .sub{font-size:.8rem;color:var(--text-3);text-align:center;margin-bottom:20px}
+
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:18px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);
+}
+.tabs button{
+  min-height:38px;border-radius:var(--radius-sm);font-size:.86rem;font-weight:600;color:var(--text-3);
+  transition:background .18s,color .18s;
+}
+.tabs button:hover{color:var(--text-2)}
+.tabs button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm)}
+[data-theme="light"] .tabs button.active{background:#fff}
+
+#formLogin label,#formRegister label{
+  display:block;font-size:.76rem;font-weight:600;color:var(--text-2);margin:0 0 6px 2px;letter-spacing:.02em;
+}
+#formLogin input,#formRegister input{
+  width:100%;min-height:var(--tap);padding:11px 14px;margin-bottom:14px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);
+  color:var(--text);transition:border-color .18s,box-shadow .18s,background .18s;
+}
+#formLogin input:focus,#formRegister input:focus{border-color:var(--accent-line);box-shadow:var(--ring);outline:none}
+#formLogin input::placeholder,#formRegister input::placeholder{color:var(--text-3)}
+
+.input-wrap{position:relative;margin-bottom:14px}
+.input-wrap input{margin-bottom:0!important;padding-right:48px}
+.pw-toggle{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;border-radius:var(--radius-sm);display:grid;place-items:center;
+  color:var(--text-3);transition:color .18s,background .18s;
+}
+.pw-toggle:hover{color:var(--accent);background:var(--surface-3)}
+
+.primary{
+  width:100%;min-height:48px;margin-top:4px;border-radius:var(--radius-md);
+  background:var(--accent);color:var(--accent-ink);font-size:.94rem;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:filter .18s,transform .12s;
+}
+.primary:hover{filter:brightness(1.07)}
+.primary:active{transform:scale(.98)}
+.primary[disabled]{opacity:.6;pointer-events:none}
+
+.pw-strength{height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin:-4px 0 8px}
+.pw-strength-bar{height:100%;width:0;border-radius:99px;transition:width .25s,background .25s}
+.pw-strength-text{font-size:.74rem;color:var(--text-3);margin-bottom:14px;min-height:16px}
+
+.error-msg{
+  margin-top:12px;padding:10px 12px;border-radius:var(--radius-sm);
+  background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);
+  color:var(--danger);font-size:.82rem;text-align:center;
+}
+.success-msg{
+  margin-top:12px;padding:10px 12px;border-radius:var(--radius-sm);
+  background:var(--accent-soft);border:1px solid var(--accent-line);
+  color:var(--accent);font-size:.82rem;text-align:center;
+}
+
+.auth-foot{
+  text-align:center;font-size:.74rem;color:var(--text-3);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.auth-foot .dot-sep{opacity:.5}
+
+@media (max-width:380px){
+  .auth-card{padding:22px 16px 18px;border-radius:var(--radius-lg)}
+  .auth-card h1{font-size:1.18rem}
+}
+/* ============================================================
+   login_v5.css — страница входа в языке v5 (загружается последней,
+   перекрывает login.css из v4).
+
+   Что меняется: карточка-стекло со световой линией, сегментные вкладки,
+   крупные поля 48px с фокус-кольцом, акцентная кнопка с бликом при
+   наведении, сообщения с плиткой-иконкой, целая шкала шрифтов
+   (в v4 были дробные rem: 1.3rem = 20.8px, .74rem = 11.84px).
+   ============================================================ */
+
+/* ---------- карточка ---------- */
+/* Специфичность: в разметке карточка имеет и class="card", а тема вешает
+   [data-theme] .card{border-radius:var(--radius-md)} (0,2,0) — он перебивал
+   .auth-card (0,1,0). Поэтому здесь тоже с [data-theme]. */
+[data-theme] .auth-card{
+  position:relative;overflow:hidden;
+  padding:28px 22px 24px;border-radius:22px;
+  background:linear-gradient(180deg,var(--surface-2),var(--surface));
+  border:1px solid var(--border-2);
+  box-shadow:
+    0 30px 70px -34px rgba(0,0,0,.8),
+    0 2px 0 rgba(0,0,0,.25),
+    inset 0 1px 0 rgba(255,255,255,.055);
+  animation:snbAuthIn .5s var(--eas-out) both;
+}
+@keyframes snbAuthIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.985)}to{opacity:1;transform:none}}
+.auth-card::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent-line) 24%,rgba(240,180,41,.42) 68%,transparent);
+}
+.auth-card::after{
+  content:'';position:absolute;left:0;right:0;top:0;height:120px;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(74,222,128,.10),transparent 70%);
+}
+.auth-card > *{position:relative;z-index:1}
+
+/* ---------- логотип и заголовок ---------- */
+.card-logo{margin-bottom:12px}
+/* Знак входа = брендовая плашка панели (лист из её же набора иконок).
+   Старый /static/logo.png (тёмный силуэт 48×48) читался как «анонимус» — снят 29.09.2026. */
+.card-logo .logo-mark{
+  width:58px;height:58px;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(150deg,rgba(74,222,128,.24),transparent 68%),var(--surface-2);
+  border:1px solid rgba(74,222,128,.45);color:#86efac;
+  box-shadow:0 0 0 1px rgba(0,0,0,.2),0 8px 22px rgba(74,222,128,.18);
+}
+.card-logo .logo-mark svg{width:32px;height:32px;display:block}
+.auth-card h1{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.auth-card .sub{font-size:12px;color:var(--text-3);letter-spacing:.01em;margin-bottom:20px}
+
+/* ---------- вкладки: сегментный переключатель ---------- */
+.tabs{
+  padding:4px;border-radius:13px;gap:4px;
+  background:var(--surface-3);border:1px solid var(--border);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.tabs button{
+  padding:9px 0;border-radius:9px;
+  font-size:13px;font-weight:600;letter-spacing:.005em;color:var(--text-3);
+  transition:color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s var(--eas-out);
+}
+.tabs button:hover{color:var(--text-2)}
+.tabs button:active{transform:scale(.985)}
+.tabs button.active{
+  background:var(--surface);color:var(--text);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 10px -4px rgba(0,0,0,.5);
+}
+
+/* ---------- поля ---------- */
+#formLogin label,#formRegister label{
+  font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.01em;margin-bottom:6px;
+}
+#formLogin input,#formRegister input{
+  height:48px;border-radius:12px;font-size:14px;
+  background:var(--surface-3);border:1px solid var(--border-2);color:var(--text);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+#formLogin input:hover,#formRegister input:hover{border-color:var(--border-strong)}
+#formLogin input:focus,#formRegister input:focus{
+  border-color:var(--accent-line);box-shadow:var(--ring);outline:none;background:var(--surface-2);
+}
+#formLogin input::placeholder,#formRegister input::placeholder{color:var(--text-3)}
+.input-wrap{margin-bottom:14px}
+.pw-toggle{
+  width:36px;height:36px;border-radius:10px;right:7px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-3);
+  transition:color .18s ease,border-color .18s ease,transform .18s var(--eas-spring);
+}
+.pw-toggle:hover{color:var(--accent);border-color:var(--accent-line);background:var(--surface-3);transform:scale(1.05)}
+
+/* ---------- кнопка входа ---------- */
+.primary{
+  position:relative;overflow:hidden;
+  height:48px;border-radius:12px;font-size:15px;font-weight:700;letter-spacing:.005em;
+  background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 76%,#04120a));
+  color:var(--accent-ink);
+  box-shadow:0 10px 26px -14px rgba(74,222,128,.7),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .18s var(--eas-out),box-shadow .22s ease,filter .18s ease;
+}
+.primary::after{
+  content:'';position:absolute;top:0;bottom:0;left:-40%;width:40%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent);
+  transform:translateX(-120%);transition:transform .55s var(--eas-out);
+}
+.primary:hover{filter:brightness(1.05);box-shadow:0 14px 32px -14px rgba(74,222,128,.8),inset 0 1px 0 rgba(255,255,255,.3)}
+.primary:hover::after{transform:translateX(320%)}
+.primary:active{transform:scale(.985)}
+
+/* ---------- сила пароля ---------- */
+.pw-strength{height:5px;margin:-4px 0 8px;background:var(--surface-3)}
+.pw-strength-bar{transition:width .28s var(--eas-out),background .28s ease}
+.pw-strength-text{font-size:12px;margin-bottom:14px;min-height:16px}
+
+/* ---------- сообщения: плитка-иконка ---------- */
+.error-msg,.success-msg{
+  position:relative;padding:11px 13px 11px 46px;border-radius:12px;
+  font-size:13px;font-weight:500;line-height:1.4;
+  background-repeat:no-repeat;background-position:12px center;background-size:20px 20px;
+  animation:snbAuthMsg .32s var(--eas-out) both;
+}
+@keyframes snbAuthMsg{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
+.error-msg{
+  background-color:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.3);color:#fca5a5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f87171' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8.5v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
+}
+.success-msg{
+  background-color:var(--accent-soft);border:1px solid var(--accent-line);color:#86efac;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6.5L9.5 17 4 11.5'/%3E%3C/svg%3E");
+}
+
+/* ---------- переключатель темы: сегментная пилюля ---------- */
+.theme-switch.login-theme{
+  display:flex;gap:2px;padding:4px;border-radius:999px;
+  background:color-mix(in srgb,var(--surface-2) 86%,transparent);
+  border:1px solid var(--border);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.theme-switch.login-theme button{
+  width:34px;height:34px;border-radius:999px;
+  background:transparent;border:0;color:var(--text-3);
+  transition:color .18s ease,background .18s ease,transform .18s var(--eas-spring);
+}
+.theme-switch.login-theme button:hover{color:var(--accent);transform:scale(1.06)}
+.theme-switch.login-theme button.active{
+  background:var(--accent-soft);color:var(--accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+
+/* ---------- фокус с клавиатуры ---------- */
+.auth-card :focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
+
+/* ---------- низкий экран ---------- */
+@media (max-height:560px){
+  .auth-card{padding:20px 18px 18px}
+  .card-logo .logo-mark{width:46px;height:46px;border-radius:14px}
+  .card-logo .logo-mark svg{width:24px;height:24px}
+  .auth-card .sub{margin-bottom:14px}
+  #formLogin input,#formRegister input,.primary{height:44px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .auth-card,.error-msg,.success-msg{animation:none!important}
+  .primary::after{display:none}
+}
+
+/* =======================================================================
+   Чернила: микро-приёмы плотного дашборда (партия 20)
+   1) тактильные кнопки — внутренний свет и «вдавливание» (приём Sentry:
+      кнопка кажется физической, а не нарисованной)
+   2) скользящая шайба у переключателя вида (Linear / Raycast)
+   3) тени-состояния у липких элементов таблицы (появляются только при прокрутке)
+   4) ручка и смахивание у листов (нативное поведение на телефоне)
+   ======================================================================= */
+
+/* индекс активной кнопки переключателя вида (ставит micro.js) — объявлен,
+   чтобы страж сборки не считал его необъявленной переменной */
+:root { --sw-i: 0; }
+
+/* ── 1. тактильные кнопки ─────────────────────────────────────────────── */
+.btn, .btn-save, .btn-cancel, .pm-btn-save, .pm-action, .pm-clear,
+.today-btn, .pm-btn, .dash-btn, .filter-btn,
+.card button.primary, .tabs button {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    inset 0 -1px 0 rgba(0, 0, 0, .3),
+    0 1px 2px rgba(0, 0, 0, .3);
+  transition: transform .12s var(--eas-out), box-shadow .18s var(--eas-out),
+              background .18s var(--eas-out), border-color .18s var(--eas-out);
+}
+.btn:active, .btn-save:active, .btn-cancel:active, .pm-btn-save:active,
+.pm-action:active, .pm-clear:active, .today-btn:active, .pm-btn:active
+{
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, .45),
+    inset 0 -1px 0 rgba(255, 255, 255, .04);
+}
+.btn-primary, .btn-save, .pm-btn-save {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .18),
+    inset 0 -1px 0 rgba(0, 0, 0, .22),
+    0 6px 16px -10px rgba(74, 222, 128, .55);
+}
+.btn-primary:hover, .btn-save:hover, .pm-btn-save:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .24),
+    inset 0 -1px 0 rgba(0, 0, 0, .22),
+    0 10px 24px -12px rgba(74, 222, 128, .75);
+}
+.btn-danger {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    inset 0 -1px 0 rgba(0, 0, 0, .24),
+    0 6px 16px -12px rgba(220, 80, 80, .6);
+}
+/* иконки-кнопки в шапке и на карточках — только свет кромки, без объёма */
+.icon-btn, .iconbtn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+
+/* ── 2. скользящая шайба переключателя вида ───────────────────────────── */
+.view-switch { position: relative; isolation: isolate; }
+.view-switch button { transition: background .18s, color .18s, transform .12s; }
+.view-switch[data-thumb]::before {
+  content: '';
+  position: absolute; z-index: 0; top: 3px; left: 3px;
+  width: 38px; height: 34px; border-radius: var(--radius-sm);
+  background: var(--accent-soft-2);
+  box-shadow: inset 0 0 0 1px var(--accent-line), 0 8px 16px -12px rgba(0, 0, 0, .9);
+  transform: translateX(calc(var(--sw-i, 0) * 41px));
+  transition: transform .36s var(--eas-pop);
+  pointer-events: none;
+}
+.view-switch[data-thumb] button { position: relative; z-index: 1; }
+.view-switch[data-thumb] button.active { background: transparent; }
+.view-switch button:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) {
+  .view-switch[data-thumb]::before { transition: none; }
+}
+
+/* ── 3. тени у липких элементов таблицы (только когда реально прокручено) ── */
+.table-wrap thead th { transition: box-shadow .2s var(--eas-out); }
+.table-wrap.scrolled thead th {
+  box-shadow: 0 12px 18px -16px rgba(0, 0, 0, .95);
+}
+.table-wrap td:first-child, .table-wrap th:first-child { transition: box-shadow .2s var(--eas-out); }
+.table-wrap.scrolled-x td:first-child, .table-wrap.scrolled-x th:first-child {
+  box-shadow: 12px 0 18px -16px rgba(0, 0, 0, .95);
+}
+
+/* ── 4. листы: ручка сверху и смахивание ──────────────────────────────── */
+#daySheet .modal, #ksOverlay .ks-box { position: relative; }
+@media (max-width: 900px) {
+  #daySheet .modal::before, #ksOverlay .ks-box::before {
+    content: '';
+    position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+    width: 40px; height: 4px; border-radius: 99px;
+    background: var(--border-strong, rgba(255, 255, 255, .18));
+    opacity: .8; pointer-events: none;
+  }
+  #daySheet .modal > h3, #ksOverlay .ks-box > h3,
+  #daySheet .modal .ks-head, #ksOverlay .ks-box .ks-head { touch-action: none; }
+}
+/* момент перетаскивания: без переходов, иначе рука «догоняет» палец */
+[data-sheet-drag] {
+  transition: none !important;
+  will-change: transform;
+}
+/* возврат на место, если смахнули мало */
+[data-sheet-snap] { transition: transform .26s var(--eas-out) !important; }
+
+/* =======================================================================
+   Чернила: исправления после поиска визуальных багов (партия 23)
+   Найдено детектором на 320/360/390/768/1440, подтверждёно замером:
+
+   1) аватары «кто на смене» в итогах календаря вылезали за экран и обрезались
+      (.cal-sum .cs-avas имел flex:0 0 auto и overflow:hidden → 13 аватаров
+      шириной 386px при экране 320: 4 последних не видны);
+   2) мелкие тап-таргеты на телефоне: переключатель темы 27×27,
+      «Свернуть список» 26px, чипы статистики 31px (палец требует ≥36–44);
+   3) контраст времени в часах погоды 4.39:1 — на светлой подложке чипа
+      токен --text-3 уходит ниже нормы 4.5:1 для 11px.
+   ======================================================================= */
+
+/* ---------- 1. аватары не вылезают и не обрезаются ---------- */
+.cal-sum .cs-avas{overflow:visible}
+/* на узком экране уходим на свою строку и переносимся: видно всех */
+@media (max-width:640px){
+  .cal-sum{align-items:flex-start}
+  .cal-sum .cs-avas{
+    flex:1 1 100%;
+    min-width:0;
+    max-width:100%;
+    margin-left:0;
+    justify-content:flex-start;
+  }
+}
+/* планшет: место есть, но ряд всё равно не должен выдавливать карточку */
+@media (min-width:641px) and (max-width:900px){
+  .cal-sum .cs-avas{flex:1 1 auto;min-width:0;max-width:100%}
+}
+
+/* ---------- 2. тап-таргеты на сенсорных экранах ---------- */
+@media (max-width:900px){
+  .theme-switch{padding:4px}
+  .theme-switch button{width:34px;height:34px}
+  .theme-switch .ic{width:18px;height:18px}
+  .mgmt-toggle{height:38px;padding:0 13px;border-radius:10px}
+  .chip{padding:9px 13px}
+  .chip-row{gap:9px}
+}
+
+/* ---------- 3. контраст: время в часах погоды ---------- */
+/* подложка чипа светлее фона, поэтому --text-3 здесь даёт всего 4.39:1 */
+.wh-item .wh-time{color:var(--text-2)}
+
+/* =======================================================================
+   Чернила: исправления после поиска визуальных багов, часть 2 (партия 24)
+   Найдено детектором в светлой теме и в листах (замер, не на глаз):
+
+   1) СВЕТЛАЯ ТЕМА: акцент #16a34a как цвет ТЕКСТА даёт 3.03:1 на светлом —
+      ниже нормы 4.5:1 для мелкого текста. Пострадали: активный пункт меню
+      «График», имя отправителя в чате, чип «Все · 36», ссылка «Перейти к
+      содержимому» (3.30:1). Заливки/свечения акцента не трогаем — только текст.
+   2) Подписи в листе раскладки (.ks-stat span, 10px) на подложке чипа дают
+      4.39:1 — тот же случай, что и время в часах погоды.
+   3) Мои же регуляторы в меню профиля были мелковаты для пальца (30×30, 32px).
+
+   ГРАБЛИ: светлая тема включается атрибутом data-theme="light"
+   (bootstrap.js:39). Написала сначала "lite" — правило молча не сработало,
+   замер показал прежние 3.03:1. Плюс правила темы в part10 имеют
+   специфичность выше (.класс+атрибут), поэтому свои правила тоже
+   приходится помечать атрибутом темы.
+   ======================================================================= */
+
+/* ---------- 1. акцент: текст отдельно от заливки ---------- */
+:root{--accent-text:var(--accent)}
+
+/* Корень проблемы один: в светлой теме акцент #16a34a как текст даёт 3.03–3.30:1.
+   Затемняем сам акцент (5.02:1 на белом, 4.62:1 на фоне страницы) и служебные
+   цвета — тогда читаемы все: деньги, даты, тренд, зарплаты, активный пункт меню.
+   Заливки и свечения выигрывают тоже: белый текст на #15803d даёт 5.02:1. */
+[data-theme="light"]{
+  --accent:#15803d;
+  --accent-2:#166534;
+  --accent-ink:#ffffff;
+  --accent-soft:rgba(21,128,61,.10);
+  --accent-soft-2:rgba(21,128,61,.18);
+  --accent-line:rgba(21,128,61,.35);
+  --accent-text:#166534;
+  --warning:#b45309;      /* было #d97706 → 3.19:1 */
+  --success:#047857;      /* было #059669 → 3.77:1 */
+  --info:#1d4ed8;         /* было #2563eb → 5.17:1, стало 6.70:1 */
+  --text-disabled:#6f7873;   /* «—» в пустых днях: 4.56:1 на белом (было 2.22) */
+}
+
+/* Цветные инициалы сотрудников (цвет приходит инлайном из JS): затемняем
+   оттенок фильтром, чтобы буква читалась и на белом, а цвет-код остался. */
+/* Инициалы сотрудников (.ava-ini): кружок тонирован цветом-кодом (22%),
+   а буква — всегда контрастная: тёмная на светлом, светлая на тёмном.
+   Так сделано у Linear и Sentry. Фильтр яркости не годился: у оттенка
+   #9b59b6 даже ×1.22 давал 3.06:1, а у жёлтого в светлой теме — 4.17:1.
+   Цвет-код остаётся: он читается по заливке кружка, а не по букве. */
+[data-theme="light"] .ava-ini{color:#16211b !important}
+[data-theme="dark"] .ava-ini{color:#eef2ef !important}
+
+[data-theme="light"] .sc-avatar,
+[data-theme="light"] .emp-cell .ava-sm,
+[data-theme="light"] .cs-avas .ava-sm,
+[data-theme="light"] .ww-initial{filter:brightness(.62) saturate(1.1)}   /* 5.09–7.20:1 */
+
+[data-theme="light"] .side-item.active,
+[data-theme="light"] .side-item.active span,
+[data-theme="light"] .side-nav button.active,
+[data-theme="light"] .side-nav button.active span,
+[data-theme="light"] .emp-chip-all .chip-name,
+[data-theme="light"] .w-cn,
+[data-theme="light"] .w-cn::before{color:var(--accent-text)}
+
+[data-theme="light"] .skip-link{background:var(--accent-text);color:#fff}
+
+/* Плейсхолдер «—» в пустых днях: в тёмной теме токен #5d656d даёт 2.38–2.64:1.
+   ГРАБЛИ: сначала стоял :root — он перебивал значение светлой темы (одинаковая
+   специфичность, но ниже по файлу), и в светлой теме оставался тёмный токен.
+   Поэтому обе темы задаём явно атрибутом темы. */
+[data-theme="dark"]{--text-disabled:#9ba3aa}    /* 4.78–6.11:1 */
+
+/* Значки смен в таблице графика (1080 штук): заливка — цвет в 18%,
+   поэтому буква внутри обязана быть темнее заливки. В светлой теме
+   акцент #15803d на своей же заливке давал 3.92:1, янтарь — 4.56:1. */
+[data-theme="light"] .shift-badge-full{color:#166534}   /* 5.57:1 на подложке */
+[data-theme="light"] .shift-badge-half{color:#92400e}   /* 6.45:1 */
+[data-theme="light"] .shift-badge-off{color:#4c574f}
+
+/* ---------- 2. подписи в листе раскладки ---------- */
+.ks-stat span{color:var(--text-2)}
+
+/* ---------- 2б. подписи на светлых подложках (4.34–4.39:1) ---------- */
+/* --text-3 на тонированных чипах уходил чуть ниже нормы: правим сам токен
+   в обеих темах — это caption-цвет, везде только выигрывает. */
+[data-theme="dark"]{--text-3:#9ba3aa}    /* было #949ca4 → 4.39, стало 4.78:1 */
+[data-theme="light"]{--text-3:#5f6a64}   /* было #69736c → 4.34, стало 4.9:1 */
+
+/* Цветные буквы в карточках зарплат (.sc-avatar): в тёмной теме оттенок
+   поверхности темнее буквы, поэтому чуть поднимаем яркость. */
+[data-theme="dark"] .sc-avatar{filter:brightness(1.25)}
+
+/* ---------- 3. регуляторы в меню профиля: палец, а не курсор ---------- */
+@media (max-width:900px){
+  .scale-row .scale-ctl button{min-width:38px;height:38px}
+  .dense-row .dense-ctl button{min-height:38px}
+}
+
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5L9.5 17 4 11.5"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5l-4-4L4 16v4z"/><path d="M14.5 5.5l4 4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3M9 21h6"/></symbol>
+<symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 10.5V6a3 3 0 0 0-5.6-1.5M9 9v2a3 3 0 0 0 4.8 2.4"/><path d="M5.5 11.5a6.5 6.5 0 0 0 9.9 5.5M12 18v3M9 21h6"/><path d="M3 3l18 18"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3.5l1.5 4.1 4.1 1.5-4.1 1.5L11 14.7 9.5 10.6 5.4 9.1l4.1-1.5L11 3.5z"/><path d="M17.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.7-2.5h6.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.6 17-3.4-7-7-3.4 17-6.6z"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v6h-6"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.8"/><path d="M10.8 12.2L20 3M16.5 6.5l2.5 2.5M13.8 9.2l2.5 2.5"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3.5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H15"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></symbol>
+<symbol id="i-login" viewBox="0 0 24 24"><path d="M9 4H5.5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1H9"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.2"/><path d="M3.5 20a6 6 0 0 1 12 0"/><path d="M16.5 5.4a3.2 3.2 0 0 1 0 6.2"/><path d="M18 14.6A6 6 0 0 1 21 20"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20M15 9.5V20"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9.5" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2.2l2.3 11.1a1 1 0 0 0 1 .8h9.1a1 1 0 0 0 1-.8L20 8H6.2"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M20.5 8L12 4 3.5 8 12 12l8.5-4z"/><path d="M3.5 8v8L12 20l8.5-4V8"/><path d="M12 12v8"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M15 5.5h1.8a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H7.2a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1H9"/><path d="M9.5 11h5M9.5 15h3.5"/></symbol>
+<symbol id="i-calculator" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 7h7"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16.5h.01M12 16.5h.01M15 16.5h.01"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0V4z"/><path d="M7.5 5.5H4.5v1.8a3 3 0 0 0 3 3M16.5 5.5h3v1.8a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 21h7l-.8-4h-5.4l-.8 4z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.5"/><path d="M5.5 4.5h10.8l-1.6 4 1.6 4H5.5"/></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12.5" rx="2.2"/><path d="M9 7.5V4.8h6v2.7"/><path d="M3 13h18"/></symbol>
+<symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M2.8 12a9.2 9.2 0 0 1 18.4 0z"/><path d="M12 12v6.5a2.3 2.3 0 0 0 4.6 0"/><path d="M12 3v1.2"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 12V6.6a1.6 1.6 0 0 1 3.2 0V12"/><path d="M12.2 12V8.4a1.6 1.6 0 0 1 3.2 0V12"/><path d="M15.4 12v-1.6a1.6 1.6 0 0 1 3.2 0v5a6.4 6.4 0 0 1-6.4 6.4h-.6A6.4 6.4 0 0 1 5.2 15.4v-3.2a1.6 1.6 0 0 1 3.2 0V12"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 14.8A8.6 8.6 0 0 1 9.2 3.8a8.6 8.6 0 1 0 11 11z"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2.2"/><path d="M9 20.5h6M12 16.5v4"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h9.8a4.2 4.2 0 0 0 .5-8.4A5.6 5.6 0 0 0 6.6 10.9 3.8 3.8 0 0 0 7 18.5z"/></symbol>
+<symbol id="i-cloud-sun" viewBox="0 0 24 24"><circle cx="8.2" cy="8" r="2.6"/><path d="M8.2 2.4v1.3M8.2 12.3v1.3M2.6 8h1.3M12.5 8h1.3M4.2 4l.9.9M11.3 11.1l.9.9M12.2 4l-.9.9M4.2 12l.9-.9"/><path d="M10.5 20.5h7.3a3.4 3.4 0 0 0 .4-6.8A4.6 4.6 0 0 0 9.3 14.3a3.1 3.1 0 0 0 1.2 6.2z"/></symbol>
+<symbol id="i-cloud-rain" viewBox="0 0 24 24"><path d="M7 16.5h9.8a4.2 4.2 0 0 0 .5-8.4A5.6 5.6 0 0 0 6.6 8.9 3.8 3.8 0 0 0 7 16.5z"/><path d="M9 19l-.8 2.4M13 19l-.8 2.4M17 19l-.8 2.4"/></symbol>
+<symbol id="i-cloud-heavy" viewBox="0 0 24 24"><path d="M7 15h9.8a4.2 4.2 0 0 0 .5-8.4A5.6 5.6 0 0 0 6.6 7.4 3.8 3.8 0 0 0 7 15z"/><path d="M8 18l-1 2.6M12 18l-1 2.6M16 18l-1 2.6M10 21.5l-.6 1.5M14 21.5l-.6 1.5"/></symbol>
+<symbol id="i-fog" viewBox="0 0 24 24"><path d="M4.5 8.5h11M6.5 12.5h13M4.5 16.5h11"/><path d="M17 8.5h2.5M19.5 16.5H22"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3.2v17.6M4.4 7.6l15.2 8.8M19.6 7.6L4.4 16.4"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.5L5.5 13.2h5.6l-.8 8.3 7.7-10.7h-5.6l.8-8.3z"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.6" cy="10" r="1.7"/><path d="M21 15.5l-5-5-6.5 6.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10.5v4M12 17.5h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10.5" rx="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2"/><path d="M20 20l-4.6-4.6"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5.5h16l-6.2 7.2v6.3l-3.6-1.7v-4.6L4 5.5z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10.5M8 11.5l4 4 4-4M4 20.5h16"/></symbol>
+<symbol id="i-spinner" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.5 19.5V10M10.5 19.5V4.5M16.5 19.5v-6"/><path d="M3 21.5h18"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5S21.5 12 21.5 12S18 18.5 12 18.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.6 6.1A8.6 8.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.3 4"/><path d="M6.4 7.6A16.5 16.5 0 0 0 2.5 12s3.5 6 9.5 6a9 9 0 0 0 4-.9"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.3 4.3"/><path d="M3 3l18 18"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 4v16M15 4v16"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.6" cy="6" r="1.1"/><circle cx="3.6" cy="12" r="1.1"/><circle cx="3.6" cy="18" r="1.1"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c-8 0-13 3.4-13 9.5A7 7 0 0 0 9.5 19C15.5 19 20 14 20 4z"/><path d="M4 20c2.5-4.5 6-8 11-11"/></symbol>
+<symbol id="i-vk" viewBox="0 0 24 24"><path d="M4 8h2.4c.4 3 1.8 5.2 3.4 6.4V8h2.2v3.2l2.6-3.2h2.6l-3.1 3.8L18 19h-2.7l-2.3-3.4L12 17.4V19H9.6c-3 0-5-2.6-5.6-11z"/></symbol>
+<symbol id="i-telegram" viewBox="0 0 24 24"><path d="M21 4.2L2.8 11l4.9 1.7L11.5 20l3-4.4 5 3.4L21 4.2z"/><path d="M7.7 12.7l8.6-6-6 7.2"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+<symbol id="i-party" viewBox="0 0 24 24"><path d="M4 20l5.5-13 7.5 7.5L4 20z"/><path d="M13 4.5l.9 2.4M17.5 3l.5 2.5M20.5 7.5l-2.4.9M18.5 12l-2.4-.9"/></symbol>
+</svg>
+<a href="#login" class="skip-link">К содержимому</a>
+
+<div class="theme-switch login-theme" role="group" aria-label="Тема оформления">
+  <button type="button" id="thmDark" onclick="setTheme('dark')" title="Тёмная тема" aria-label="Тёмная тема"><svg class="ic"><use href="#i-moon"></use></svg></button>
+  <button type="button" id="thmLite" onclick="setTheme('light')" title="Светлая тема" aria-label="Светлая тема"><svg class="ic"><use href="#i-sun"></use></svg></button>
+  <button type="button" id="thmAuto" onclick="setTheme('auto')" title="Как в системе" aria-label="Как в системе"><svg class="ic"><use href="#i-monitor"></use></svg></button>
+</div>
+
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="card-logo">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8 0-13 3.4-13 9.5A7 7 0 0 0 9.5 19C15.5 19 20 14 20 4z"/></svg></span>
+    </div>
+    <h1>Дашборд работника</h1>
+    <p class="sub">SNBLD — {% if registration_open %}вход / регистрация{% else %}вход{% endif %}</p>
+
+    <div class="tabs" role="tablist">
+      <button type="button" id="tabLogin" class="active" role="tab" aria-selected="true" onclick="switchTab('login')">Вход</button>
+      {% if registration_open %}<button type="button" id="tabRegister" role="tab" aria-selected="false" onclick="switchTab('register')">Регистрация</button>{% endif %}
+    </div>
+
+    <div id="formLogin">
+      <label for="login">Логин</label>
+      <input type="text" id="login" placeholder="Ваш логин" autocomplete="username">
+      <label for="password">Пароль</label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="Пароль" autocomplete="current-password">
+        <button type="button" class="pw-toggle" onclick="togglePw('password',this)" aria-label="Показать пароль"><svg class="ic"><use href="#i-eye"></use></svg></button>
+      </div>
+      <button type="button" class="primary" id="loginBtn" onclick="doLogin()">Войти</button>
+      <div class="error-msg hidden" id="loginError"></div>
+    </div>
+
+    {% if registration_open %}
+    <div id="formRegister" class="hidden">
+      <label for="regLogin">Ваше имя (логин)</label>
+      <input type="text" id="regLogin" placeholder="Например: Артем" autocomplete="username">
+      <label for="regPassword">Пароль</label>
+      <div class="input-wrap">
+        <input type="password" id="regPassword" placeholder="Придумайте пароль" autocomplete="new-password" oninput="checkPwStrength(this.value)">
+        <button type="button" class="pw-toggle" onclick="togglePw('regPassword',this)" aria-label="Показать пароль"><svg class="ic"><use href="#i-eye"></use></svg></button>
+      </div>
+      <div class="pw-strength"><div class="pw-strength-bar" id="pwStrengthBar"></div></div>
+      <div class="pw-strength-text" id="pwStrengthText"></div>
+      <button type="button" class="primary" id="registerBtn" onclick="doRegister()">Зарегистрироваться</button>
+      <div class="error-msg hidden" id="registerError"></div>
+      <div class="success-msg hidden" id="registerSuccess"></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="auth-foot"><svg class="ic ic-sm" style="width:14px;height:14px"><use href="#i-leaf"></use></svg> SNBLD <span class="dot-sep">•</span> панель сотрудника</div>
+</div>
+
+
+<script>
+    document.body.classList.add('visible');
+
+    function switchTab(tab) {
+        var tl = document.getElementById('tabLogin'), tr = document.getElementById('tabRegister');
+        var fl = document.getElementById('formLogin'), fr = document.getElementById('formRegister');
+        // вкладки регистрации может не быть (регистрация закрыта) — код не должен падать
+        if (!tr && tab === 'register') tab = 'login';
+        if (tl) { tl.classList.toggle('active', tab === 'login'); tl.setAttribute('aria-selected', tab === 'login'); }
+        if (tr) { tr.classList.toggle('active', tab === 'register'); tr.setAttribute('aria-selected', tab === 'register'); }
+        if (fl) fl.classList.toggle('hidden', tab !== 'login');
+        if (fr) fr.classList.toggle('hidden', tab !== 'register');
+        var le = document.getElementById('loginError'), re = document.getElementById('registerError'), rs = document.getElementById('registerSuccess');
+        if (le) le.classList.add('hidden');
+        if (re) re.classList.add('hidden');
+        if (rs) rs.classList.add('hidden');
+    }
+
+    function togglePw(inputId, btn) {
+        var inp = document.getElementById(inputId);
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            setIcon(btn, 'eye-off');
+        } else {
+            inp.type = 'password';
+            setIcon(btn, 'eye');
+        }
+    }
+
+    function checkPwStrength(val) {
+        var bar = document.getElementById('pwStrengthBar');
+        var txt = document.getElementById('pwStrengthText');
+        if (!val) { bar.style.width = '0'; txt.textContent = ''; return; }
+        var score = 0;
+        if (val.length >= 3) score++;
+        if (val.length >= 6) score++;
+        if (/[A-ZА-Я]/.test(val) && /[a-zа-я]/.test(val)) score++;
+        if (/\d/.test(val)) score++;
+        if (/[^A-Za-zА-Яа-я0-9]/.test(val)) score++;
+        var levels = [
+            {w:'20%',c:'var(--danger)',t:'Очень слабый'},
+            {w:'40%',c:'var(--danger)',t:'Слабый'},
+            {w:'60%',c:'var(--warning)',t:'Средний'},
+            {w:'80%',c:'var(--info)',t:'Хороший'},
+            {w:'100%',c:'var(--success)',t:'Надёжный'}
+        ];
+        var l = levels[Math.min(score, 4)];
+        bar.style.width = l.w;
+        bar.style.background = l.c;
+        txt.textContent = l.t;
+        txt.style.color = l.c;
+    }
+
+    function doLogin() {
+        const btn = document.getElementById('loginBtn');
+        const err = document.getElementById('loginError');
+        const login = document.getElementById('login').value.trim();
+        const password = document.getElementById('password').value;
+
+        if (!login || !password) {
+            err.textContent = 'Заполните все поля';
+            err.classList.remove('hidden');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Вход...';
+        err.classList.add('hidden');
+
+        fetch('/api/dashboard/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username: login, password: password})
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.textContent = 'Войти';
+            if (data.success) {
+                localStorage.setItem('dashboard_token', data.token);
+                localStorage.setItem('dashboard_user', data.login);
+                window.location.href = '/dashboard';
+            } else {
+                err.textContent = data.error || 'Ошибка входа';
+                err.classList.remove('hidden');
+            }
+        })
+        .catch(() => {
+            err.textContent = 'Ошибка соединения';
+            err.classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'Войти';
+        });
+    }
+
+    function doRegister() {
+        const btn = document.getElementById('registerBtn');
+        const err = document.getElementById('registerError');
+        const ok = document.getElementById('registerSuccess');
+        const login = document.getElementById('regLogin').value.trim();
+        const password = document.getElementById('regPassword').value;
+
+        if (!login || !password) {
+            err.textContent = 'Заполните все поля';
+            err.classList.remove('hidden');
+            ok.classList.add('hidden');
+            return;
+        }
+        if (password.length < 3) {
+            err.textContent = 'Пароль слишком короткий (мин. 3 символа)';
+            err.classList.remove('hidden');
+            ok.classList.add('hidden');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Регистрация...';
+        err.classList.add('hidden');
+        ok.classList.add('hidden');
+
+        fetch('/api/dashboard/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name: login, password: password})
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.textContent = 'Зарегистрироваться';
+            if (data.success) {
+                ok.textContent = 'Аккаунт создан! Теперь можете войти.';
+                ok.classList.remove('hidden');
+                document.getElementById('regLogin').value = '';
+                document.getElementById('regPassword').value = '';
+                setTimeout(() => { switchTab('login'); document.getElementById('login').value = login; }, 2000);
+            } else {
+                err.textContent = data.error || 'Ошибка регистрации';
+                err.classList.remove('hidden');
+            }
+        })
+        .catch(() => {
+            err.textContent = 'Ошибка соединения';
+            err.classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'Зарегистрироваться';
+        });
+    }
+
+    document.getElementById('password').addEventListener('keydown', e => {
+        if (e.key === 'Enter') doLogin();
+    });
+    var regPw = document.getElementById('regPassword');  // поля регистрации может не быть
+    if (regPw) regPw.addEventListener('keydown', e => {
+        if (e.key === 'Enter') doRegister();
+    });
+</script>
+<script>
+/* SNBLD — вход: тема + иконки (без Font Awesome) */
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  window.setIcon = function (host, name, extra) {
+    if (!host) return;
+    var el = host.querySelector('svg.ic') || host.querySelector('i');
+    if (!el) return;
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ic' + (extra ? ' ' + extra : ''));
+    var use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', '#i-' + name);
+    svg.appendChild(use);
+    el.replaceWith(svg);
+  };
+
+  var KEY = 'snbld_theme';
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function sysDark() { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function apply(mode) {
+    mode = mode || 'auto';
+    var dark = mode === 'dark' || (mode === 'auto' && sysDark());
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#14171c' : '#f4f6f4');
+    [['thmDark', 'dark'], ['thmLite', 'light'], ['thmAuto', 'auto']].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (el) {
+        el.classList.toggle('active', mode === p[1]);
+        el.setAttribute('aria-pressed', mode === p[1] ? 'true' : 'false');
+      }
+    });
+  }
+  window.setTheme = function (m) { try { localStorage.setItem(KEY, m); } catch (e) {} apply(m); };
+  apply(stored() || 'dark');   // по умолчанию тёмная
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var h = function () { apply(stored() || 'dark'); };
+    if (mq.addEventListener) mq.addEventListener('change', h); else if (mq.addListener) mq.addListener(h);
+  }
+  document.addEventListener('DOMContentLoaded', function () { apply(stored() || 'dark'); });
+})();
+/* ============================================================
+   scale.js — масштаб интерфейса под большой монитор.
+
+   Владелец: «на 2К мониторе на ПК всё очень мелкое».
+
+   Логика:
+   • на широких экранах интерфейс автоматически крупнее (шаг по ширине окна);
+   • в меню профиля есть ручной регулятор: шаги −5 % / +5 %, «Авто» и сброс;
+   • выбор запоминается в localStorage (dash_ui_scale), авто-режим — по умолчанию;
+   • масштабируется весь интерфейс целиком (zoom на <html>), поэтому не нужно
+     переписывать размеры в px по всему CSS;
+   • на телефонах и узких окнах масштаб всегда 100 %, регулятор там не нужен.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var KEY = 'dash_ui_scale';
+  /* панель — это каркас приложения: страница не скроллится, скроллится .main.
+     Ставим класс до первой отрисовки, и только когда каркас реально есть. */
+  try {
+    if (document.querySelector('.app')) {
+      document.documentElement.classList.add('dash-app');
+      /* если браузер восстановил старую позицию прокрутки — возвращаем корень наверх */
+      /* Корень страницы не имеет права прокручиваться: прокрутка живёт в .main.
+         Код «прокрутить к сегодняшнему дню» умеет увести корень за экран — и вернуть
+         вручную уже нельзя (прокрутка корня запрещена). Поэтому держим корень на нуле. */
+      function pinRoot() {
+        if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+        }
+      }
+      pinRoot();
+      window.addEventListener('scroll', pinRoot, { passive: true });
+      document.addEventListener('scroll', pinRoot, true);
+      document.addEventListener('DOMContentLoaded', pinRoot, { once: true });
+      setInterval(pinRoot, 500);
+    }
+  } catch (e) { }
+  var STEPS = [0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4];
+  var html = document.documentElement;
+
+  /* авто-шаг по ширине окна (в CSS px — системный масштаб уже учтён) */
+  function autoScale() {
+    var w = window.innerWidth || html.clientWidth || 1280;
+    if (w >= 2400) return 1.3;
+    if (w >= 2100) return 1.25;
+    if (w >= 1900) return 1.2;
+    if (w >= 1700) return 1.12;
+    if (w >= 1500) return 1.05;
+    return 1;
+  }
+  function saved() {
+    var v = parseFloat(localStorage.getItem(KEY));
+    return isFinite(v) && v >= 0.8 && v <= 1.5 ? v : null;
+  }
+  function isAuto() { return saved() === null; }
+  function value() { return saved() || autoScale(); }
+
+  function apply(v) {
+    if (Math.abs(v - 1) < 0.001) html.style.removeProperty('zoom');
+    else html.style.zoom = String(v);
+    /* медиазапросы считают ширину БЕЗ масштаба, а макет внутри — УЖЕ сжатый.
+       Поэтому фактическую ширину макета отдаём классами, чтобы правила
+       «широкий экран» срабатывали по реальному месту, а не по монитору. */
+    var eff = Math.round((window.innerWidth || 1280) / v);
+    html.classList.toggle('ui-wide', eff >= 1400);
+    html.classList.toggle('ui-xwide', eff >= 1700);
+    html.classList.toggle('ui-mega', eff >= 2100);
+    html.setAttribute('data-ui-eff', eff);
+  }
+  function redraw() {
+    var v = value();
+    apply(v);
+    paint(v);
+  }
+
+  /* ---------- регулятор в меню профиля ---------- */
+  var row = null;
+  function buildRow() {
+    var menu = document.querySelector('#userMenu');
+    if (!menu || row) return menu ? row : null;
+    row = document.createElement('div');
+    row.className = 'scale-row';
+    row.innerHTML =
+      '<div class="sr-top">' +
+        '<svg class="ic"><use href="#i-monitor"></use></svg>' +
+        '<span>Масштаб интерфейса</span>' +
+        '<b id="srVal">100 %</b>' +
+      '</div>' +
+      '<div class="scale-ctl">' +
+        '<button type="button" data-scale="-" aria-label="Мельче">−</button>' +
+        '<div class="sr-track"><i id="srBar"></i></div>' +
+        '<button type="button" data-scale="+" aria-label="Крупнее">+</button>' +
+        '<button type="button" data-scale="auto">Авто</button>' +
+      '</div>';
+    menu.insertBefore(row, menu.firstChild ? menu.firstChild.nextSibling : null);
+    row.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-scale]');
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var act = b.getAttribute('data-scale');
+      if (act === 'auto') { localStorage.removeItem(KEY); redraw(); return; }
+      var cur = value();
+      var i = 0, best = 0;
+      for (i = 0; i < STEPS.length; i++) if (Math.abs(STEPS[i] - cur) < Math.abs(STEPS[best] - cur)) best = i;
+      var next = act === '+' ? Math.min(STEPS.length - 1, best + 1) : Math.max(0, best - 1);
+      localStorage.setItem(KEY, String(STEPS[next]));
+      redraw();
+    });
+    return row;
+  }
+
+  function paint(v) {
+    var val = document.getElementById('srVal');
+    var bar = document.getElementById('srBar');
+    var autoBtn = row ? row.querySelector('button[data-scale="auto"]') : null;
+    if (val) val.textContent = Math.round(v * 100) + ' %' + (isAuto() ? ' · авто' : '');
+    if (bar) bar.style.width = Math.max(6, Math.min(100, (v - 0.8) / 0.7 * 100)) + '%';
+    if (autoBtn) autoBtn.classList.toggle('on', isAuto());
+  }
+
+  redraw();
+  buildRow();
+  paint(value());
+
+  /* меню профиля может перерисоваться — следим мягко, без наблюдателей за деревом */
+  setInterval(function () {
+    if (!document.querySelector('.scale-row')) { row = null; buildRow(); paint(value()); }
+  }, 3000);
+
+  /* пересчёт при смене размеров окна (с паузой, чтобы не дёргалось) */
+  var t = null;
+  window.addEventListener('resize', function () {
+    if (!isAuto()) return;
+    clearTimeout(t);
+    t = setTimeout(redraw, 260);
+  });
+
+  /* наружу — на случай, если понадобится из других скриптов */
+  window.dashUiScale = {
+    get: value,
+    auto: autoScale,
+    isAuto: isAuto,
+    set: function (v) { localStorage.setItem(KEY, String(v)); redraw(); },
+    reset: function () { localStorage.removeItem(KEY); redraw(); }
+  };
+})();
+
+/* ============================================================
+   aurora.js — живой фон (общий для дашборда и страницы входа)
+
+   Канвас 220×140, растянутый на экран: CSS-анимация пятен стоила 30 fps
+   (замер), канвас — 2–6 fps. Адаптив: при просадке кадров фон замедляется,
+   затем замирает; пауза в скрытой вкладке; выключается при
+   prefers-reduced-motion. Подключается в build.py и build_login.py.
+   ============================================================ */
+/* ============================================================
+   Живой фон (владелец: «делай фон») — маленький канвас 220×140,
+   растянутый на экран. Замер: CSS-пятна с анимацией стоили 30 fps,
+   канвас — 4–6 fps (на машине с видеокартой почти бесплатно).
+
+   Защиты, чтобы не ронять кадры:
+   • обновление ~15 раз в секунду (фон движется медленно — этого хватает);
+   • адаптив: если кадры проседают, интервал удваивается, затем фон замирает;
+   • пауза, когда вкладка не видна;
+   • prefers-reduced-motion — движение выключено совсем.
+   ============================================================ */
+(function () {
+  'use strict';
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 220, H = 140;
+  var blobs = [
+    { x: .18, y: .14, r: .55, c: '74,222,128', a: .30 },
+    { x: .86, y: .32, r: .50, c: '240,180,41', a: .20 },
+    { x: .50, y: .95, r: .45, c: '96,165,250', a: .17 }
+  ];
+  var cv, ctx, t = 0, interval = 66, lastDraw = 0, on = true, samples = [], level = 0;
+
+  function build() {
+    if (document.getElementById('auroraCv')) return false;
+    cv = document.createElement('canvas');
+    cv.id = 'auroraCv';
+    cv.width = W; cv.height = H;
+    cv.style.cssText = 'position:fixed;inset:-8%;width:116%;height:116%;z-index:-1;pointer-events:none;opacity:.85';
+    document.body.appendChild(cv);
+    ctx = cv.getContext('2d');
+    return true;
+  }
+
+  function draw() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < blobs.length; i++) {
+      var b = blobs[i];
+      var px = (b.x + Math.sin(t / 58 + i * 2.1) * .06) * W;
+      var py = (b.y + Math.cos(t / 66 + i * 1.7) * .05) * H;
+      var g = ctx.createRadialGradient(px, py, 0, px, py, b.r * W);
+      g.addColorStop(0, 'rgba(' + b.c + ',' + b.a + ')');
+      g.addColorStop(.55, 'rgba(' + b.c + ',' + (b.a * .25).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + b.c + ',0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    t++;
+  }
+
+  /* адаптив: следим за плавностью и, если плохо, замедляем фон, затем замираем */
+  function adapt(frameGap) {
+    samples.push(frameGap);
+    if (samples.length < 90) return;                    /* ~1.5 с наблюдения */
+    var sorted = samples.slice().sort(function (a, b) { return a - b; });
+    var med = sorted[Math.floor(sorted.length / 2)];
+    samples = [];
+    if (med > 20 && level < 2) {                        /* меньше 50 fps — тормозим фон */
+      level++;
+      interval = level === 1 ? 140 : 280;
+    } else if (med > 34 && level >= 2) {                /* совсем плохо — фон замирает */
+      on = false;
+      cv && cv.style.setProperty('opacity', '.85');
+    }
+  }
+
+  var prev = 0;
+  function loop(now) {
+    if (!on) return;
+    requestAnimationFrame(loop);
+    var gap = prev ? now - prev : 16;
+    prev = now;
+    if (level < 2) adapt(gap);
+    if (now - lastDraw >= interval) { lastDraw = now; draw(); }
+  }
+
+  function boot() {
+    if (!build()) return;
+    draw();
+    if (reduced) return;                                /* движение выключено по настройке системы */
+    if (window.innerWidth >= 1900) {                    /* большой монитор: 3,7 млн точек в софт-рендере — фон реже */
+      level = 1;
+      interval = 140;
+    }
+    requestAnimationFrame(loop);
+    document.addEventListener('visibilitychange', function () { prev = 0; });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 14: визуальный слой (продолжение).
+
+   Владелец: «сама продолжай улучшения визуала».
+
+   Что здесь:
+   1) живой фон — «аврора» из двух медленных пятен (только transform);
+   2) полоса загрузки сверху — отклик на каждый запрос (нативно);
+   3) тосты: плитка с иконкой + полоса времени жизни;
+   4) плитки-иконки в шапках карточек и меню профиля;
+   5) таблица: липкая шапка, зебра, подсветка строки под курсором;
+   6) чат: пузыри с «хвостом», аккуратные имена, живое поле ввода;
+   7) нижняя навигация: активная пилюля с подсветкой;
+   8) пустые состояния, выделение текста, скроллбары.
+
+   Все анимации — transform/opacity (композитор). Приёмка: 60 fps.
+   ============================================================ */
+
+/* ---------- 1. фон ---------- */
+/* ---------- 1. фон: статичные мягкие пятна + одно медленное ----------
+   ЗАМЕР (2 ядра VPS, headless Chrome): полноэкранный блюр роняет 60 → 7 fps,
+   анимированные пятна 600px — 60 → 29/40 fps. Поэтому пятна СТАТИЧНЫЕ
+   (один раз отрисовались, дальше не стоят ничего), а «живое» — одно маленькое
+   пятно 160px, только transform. Порог приёмки владельца — 60 fps. */
+.bg-aurora{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.85;
+}
+.bg-aurora i{position:absolute;display:block;border-radius:50%}
+.bg-aurora i:nth-child(1){
+  width:620px;height:620px;left:-180px;top:-220px;
+  background:radial-gradient(closest-side,rgba(74,222,128,.30),rgba(74,222,128,.07) 55%,transparent 76%);
+}
+.bg-aurora i:nth-child(2){
+  width:520px;height:520px;right:-160px;top:6%;
+  background:radial-gradient(closest-side,rgba(240,180,41,.22),rgba(240,180,41,.05) 55%,transparent 76%);
+}
+.bg-aurora i:nth-child(3){
+  width:420px;height:420px;left:26%;bottom:-120px;
+  background:radial-gradient(closest-side,rgba(96,165,250,.18),transparent 74%);
+}
+/* подсветка верхней кромки: тонкая изумрудная линия, статичная */
+body::after{
+  content:'';position:fixed;left:0;right:0;top:0;height:1px;z-index:200;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--accent-line) 22%,rgba(240,180,41,.35) 62%,transparent);
+  opacity:.5;
+}
+/* Живой вариант фона — ЗАГОТОВКА, по умолчанию выключен.
+   Включение: body.bg-motion. Замер на сервере без GPU: любое анимированное
+   пятно стоит ~30 fps (60 → 29/41), на машине с видеокартой обычно бесплатно.
+   Включу по слову владельца. */
+body.bg-motion .bg-aurora i:nth-child(1){will-change:transform;animation:snbAur1 44s var(--eas-soft) infinite alternate}
+body.bg-motion .bg-aurora i:nth-child(2){will-change:transform;animation:snbAur2 58s var(--eas-soft) infinite alternate}
+body.bg-motion .bg-aurora i:nth-child(3){will-change:transform;animation:snbAur3 52s var(--eas-soft) infinite alternate}
+@keyframes snbAur1{from{transform:translate3d(0,0,0)}to{transform:translate3d(46px,30px,0)}}
+@keyframes snbAur2{from{transform:translate3d(0,0,0)}to{transform:translate3d(-38px,26px,0)}}
+@keyframes snbAur3{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,-24px,0)}}
+
+[data-theme="light"] .bg-aurora{opacity:.4}
+
+/* ---------- 2. полоса загрузки ---------- */
+.snb-progress{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:600;pointer-events:none;
+  opacity:0;transition:opacity .24s ease;overflow:hidden;
+}
+.snb-progress.on{opacity:1}
+.snb-progress i{
+  display:block;height:100%;width:45%;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+/* анимация включается только когда полоса реально видима */
+.snb-progress.on i{animation:snbLoad 1.15s var(--eas-soft) infinite}
+@keyframes snbLoad{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(320%)}
+}
+
+/* ---------- 3. тосты: плитка с иконкой + полоса времени ---------- */
+.toast{position:relative;padding-left:50px;overflow:hidden}
+.toast::before{
+  content:'';position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border-radius:9px;
+  background-color:var(--accent-soft);
+  background-repeat:no-repeat;background-position:center;background-size:15px 15px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6.5L9.5 17 4 11.5'/%3E%3C/svg%3E");
+  border:1px solid var(--accent-line);
+}
+.toast-error::before{
+  background-color:rgba(248,113,113,.14);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f87171' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8v5'/%3E%3Cpath d='M12 16.5h.01'/%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E");
+  border-color:rgba(248,113,113,.3);
+}
+.toast::after{
+  content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transform-origin:0 50%;animation:snbToastLife 3s linear forwards;
+}
+.toast-error::after{background:linear-gradient(90deg,var(--danger),#b91c1c)}
+@keyframes snbToastLife{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* ---------- 4. плитки-иконки в шапках и меню ---------- */
+.card-head h3 .ic{
+  width:28px;height:28px;padding:6px;border-radius:9px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.popover{padding:8px}
+.pop-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 11px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;color:var(--text-2);
+  transition:background .16s ease,color .16s ease,transform .18s var(--eas-out);
+}
+.pop-item .ic{
+  width:28px;height:28px;padding:6px;border-radius:9px;flex:0 0 auto;
+  background:var(--surface-3);border:1px solid var(--border);color:var(--text-3);
+  transition:color .16s ease,border-color .16s ease,transform .2s var(--eas-spring);
+}
+.pop-item:hover{background:var(--surface-3);color:var(--text)}
+.pop-item:hover .ic{color:var(--accent);border-color:var(--accent-line);transform:scale(1.06)}
+.pop-item.is-danger{color:var(--text-2)}
+.pop-item.is-danger:hover{background:rgba(248,113,113,.12);color:var(--danger)}
+.pop-item.is-danger:hover .ic{color:var(--danger);border-color:rgba(248,113,113,.35)}
+.pop-sep{height:1px;background:var(--border);margin:6px 4px}
+
+/* ---------- 5. таблица: липкая шапка, зебра, строка под курсором ---------- */
+@media (min-width:1024px){
+  table.schedule thead th{position:sticky;top:0;z-index:6}
+  table.schedule thead th{background:var(--surface-2);box-shadow:inset 0 -1px 0 var(--border-2)}
+}
+table.schedule tbody tr:nth-child(even) td.emp-cell{background:rgba(255,255,255,.014)}
+table.schedule tbody tr:hover td.emp-cell{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+table.schedule tbody tr:hover td.date-name{color:var(--accent)}
+table.schedule td.date-name{transition:color .16s ease,background-color .16s ease}
+
+/* ---------- 6. чат ---------- */
+.w-cmsg{border-radius:14px 14px 14px 5px}
+.w-cmsg.mine{
+  border-radius:14px 14px 5px 14px;
+  background:linear-gradient(180deg,var(--accent-soft-2),var(--accent-soft));
+}
+.w-cn{display:flex;align-items:center;gap:6px}
+.w-cn::before{
+  content:'';width:6px;height:6px;border-radius:50%;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--accent),var(--success));
+  box-shadow:0 0 6px rgba(74,222,128,.5);
+}
+.w-chat-row input:focus,.w-chat-row textarea:focus{
+  border-color:var(--accent-line);box-shadow:var(--ring);outline:none;
+}
+.chat-tile{position:relative}
+.chat-tile::before{
+  content:'';position:absolute;inset:0 0 auto 0;height:2px;border-radius:inherit;
+  background:linear-gradient(90deg,transparent,var(--accent-line),transparent);
+}
+
+/* ---------- 7. нижняя навигация ---------- */
+.bottom-nav button.active{background:linear-gradient(180deg,var(--accent-soft),transparent 72%)}
+.bottom-nav button.active::after{
+  width:26px;height:3px;border-radius:0 0 4px 4px;
+  box-shadow:0 0 10px rgba(74,222,128,.55);
+}
+.bottom-nav button{position:relative}
+
+/* ---------- 8. мелочи ---------- */
+::selection{background:var(--accent-soft-2);color:var(--text)}
+.empty .ic{
+  width:44px;height:44px;padding:11px;border-radius:14px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-3);
+}
+.badge{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.avatar,.ava-sm{box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+.side-widget{position:relative;overflow:hidden}
+.weather::before{
+  content:'';position:absolute;top:-40%;right:-25%;width:150px;height:150px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(96,165,250,.12),transparent 70%);
+}
+
+@media (prefers-reduced-motion:reduce){
+  .bg-aurora i,.snb-progress i,.toast::after{animation:none!important}
+  .bg-aurora{opacity:.4}
+}

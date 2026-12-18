@@ -1,0 +1,165 @@
+/* ============================================================
+   SNBLD Dashboard v5 — часть 9
+   1) тосты по центру экрана (просьба владельца: были внизу,
+      читались как часть нижнего меню и мешали)
+   2) вид «Календарь» для мобильного графика: сетка месяца
+      вместо простыни из 30 дней
+   ============================================================ */
+
+/* ---------- 1. тосты: HUD по центру ---------- */
+.toast-container{
+  position:fixed;left:50%;top:50%;right:auto;bottom:auto;
+  transform:translate(-50%,-50%);
+  align-items:center;justify-content:center;
+  width:auto;max-width:min(92vw,420px);
+  z-index:400;pointer-events:none;
+}
+@media (min-width:1024px){
+  .toast-container{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);align-items:center}
+}
+.toast{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 18px;border-radius:var(--radius-lg);
+  background:color-mix(in srgb,var(--surface-3) 94%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);
+  backdrop-filter:blur(14px) saturate(1.3);
+  border:none;color:var(--text);
+  font-size:14px;font-weight:600;text-align:left;
+  box-shadow:0 20px 54px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.34);
+  animation:toastPop .34s cubic-bezier(.22,1.15,.36,1);
+  max-width:100%;
+}
+.toast::before{
+  content:'';flex:0 0 auto;width:9px;height:9px;border-radius:50%;
+  background:var(--success);box-shadow:0 0 0 4px color-mix(in srgb,var(--success) 20%,transparent);
+}
+.toast-success::before{background:var(--success);box-shadow:0 0 0 4px color-mix(in srgb,var(--success) 20%,transparent)}
+.toast-error::before{background:var(--danger);box-shadow:0 0 0 4px color-mix(in srgb,var(--danger) 20%,transparent)}
+.toast-info::before{background:var(--info);box-shadow:0 0 0 4px color-mix(in srgb,var(--info) 20%,transparent)}
+.toast-warning::before{background:var(--warning);box-shadow:0 0 0 4px color-mix(in srgb,var(--warning) 20%,transparent)}
+.toast-success,.toast-error,.toast-info,.toast-warning{border-left:none}
+@keyframes toastPop{
+  0%{opacity:0;transform:scale(.86)}
+  62%{opacity:1;transform:scale(1.03)}
+  100%{opacity:1;transform:scale(1)}
+}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+
+/* ---------- 2. вид «Календарь» ---------- */
+.cal-wrap{display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 2px}
+.cal-head span{
+  text-align:center;font-size:11px;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--text-3);font-weight:600;
+}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-cell{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:56px;padding:7px 4px 6px;border-radius:12px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  transition:transform .16s cubic-bezier(.22,1,.36,1),background .16s,border-color .16s,box-shadow .16s;
+}
+.cal-cell:hover{background:var(--surface-2);border-color:var(--border-2);transform:translateY(-1px)}
+.cal-cell:active{transform:scale(.95)}
+.cal-cell:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cal-cell.is-empty{background:transparent;border-color:transparent;pointer-events:none}
+.cal-cell .cc-d{font-size:15px;font-weight:650;line-height:1;letter-spacing:-.01em}
+.cal-cell .cc-bar{width:26px;height:3px;border-radius:2px;background:var(--surface-hi);overflow:hidden}
+.cal-cell .cc-bar i{display:block;height:100%;border-radius:2px;background:var(--accent);
+  transition:width .35s cubic-bezier(.22,1,.36,1)}
+.cal-cell .cc-n{font-size:10px;line-height:1;color:var(--text-3);font-weight:600}
+.cal-cell.is-weekend .cc-d{color:var(--text-3)}
+.cal-cell.is-low .cc-n{opacity:.55}
+.cal-cell.is-today{
+  border-color:var(--accent);background:var(--accent-soft);
+  box-shadow:0 0 0 1px var(--accent);
+}
+.cal-cell.is-today .cc-d{color:var(--accent)}
+.cal-cell.is-holiday{border-color:color-mix(in srgb,var(--warning) 42%,transparent);background:color-mix(in srgb,var(--warning) 8%,transparent)}
+.cal-cell.is-vac .cc-bar i{background:var(--violet)}
+.cal-cell .cc-dot{
+  position:absolute;top:5px;right:6px;width:5px;height:5px;border-radius:50%;
+  background:var(--warning);
+}
+.cal-sum{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 12px;border-radius:var(--radius-lg);
+  background:var(--surface);border:1px solid var(--border);
+}
+.cal-sum .cs-title{font-size:12px;font-weight:600;color:var(--text-2)}
+.cal-sum .cs-title b{color:var(--accent)}
+.cal-sum .cs-avas{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.cal-sum .cs-avas .ava-sm{
+  width:26px;height:26px;border-radius:50%;overflow:hidden;display:inline-flex;
+  align-items:center;justify-content:center;font-size:11px;font-weight:700;
+  background:var(--surface-hi);color:var(--text-2);
+}
+.cal-sum .cs-avas .ava-sm img{width:100%;height:100%;object-fit:cover}
+.cal-hint{font-size:11px;color:var(--text-3);text-align:center;padding:2px 0 0}
+
+@media (max-width:900px){
+  .cal-cell{min-height:54px;border-radius:11px}
+  .cal-grid,.cal-head{gap:5px}
+  .cal-cell .cc-bar{width:22px}
+}
+
+/* ============================================================
+   3. анимации (просьба владельца: «ты не меняла никакие анимации»)
+   ============================================================ */
+@keyframes animRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.anim-in{animation:animRise .40s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--anim-i,0) * 14ms)}
+.kpi-value.counting,.anim-view .kpi-value{will-change:contents}
+
+/* пульс сегодняшнего дня — «живой» индикатор, не мешает чтению */
+@keyframes todayPulse{
+  0%,100%{box-shadow:0 0 0 1px var(--accent),0 0 0 0 color-mix(in srgb,var(--accent) 26%,transparent)}
+  55%{box-shadow:0 0 0 1px var(--accent),0 0 0 7px color-mix(in srgb,var(--accent) 0%,transparent)}
+}
+.cal-cell.is-today{animation:todayPulse 2.8s cubic-bezier(.4,0,.2,1) infinite}
+.day-row.is-today{animation:todayPulse 3.2s cubic-bezier(.4,0,.2,1) infinite}
+
+/* смена раздела и вида — мягкий въезд нового экрана */
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view-enter,.anim-view>.cal-wrap,.anim-view>.day-list{animation:viewIn .34s cubic-bezier(.22,1,.36,1)}
+
+/* в сайдбаре: «кто вошёл» — только информация, настройки живут в меню профиля */
+.side-note{
+  font-size:11px;line-height:1.35;color:var(--text-3);padding:8px 10px;
+  border:1px dashed var(--border);border-radius:var(--radius-sm);
+}
+
+/* график: волна по ячейкам смены и рост полосок загрузки дня */
+@keyframes cellIn{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:none}}
+td.emp-cell.cell-in{animation:cellIn .34s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--anim-i,0) * 11ms)}
+@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.cc-bar i.bar-grow,.cc-bar span.bar-grow{
+  transform-origin:left center;animation:barGrow .5s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(var(--anim-i,0) * 14ms);
+}
+@media (prefers-reduced-motion:reduce){
+  td.emp-cell.cell-in,.cc-bar i.bar-grow,.cc-bar span.bar-grow{animation:none!important}
+}
+
+/* ============================================================
+   4. ПК-каркас: страница не скроллится целиком, скролл — внутри
+   (владелец: «в ПК версии вертикальный скролл, который не влезает
+   в экран»). Как в настоящих дашбордах: сайдбар и шапка на месте,
+   прокручивается только область контента.
+   ============================================================ */
+@media (min-width:1024px){
+  html,body{height:100%;overflow:hidden}
+  .app{height:100dvh;overflow:hidden}
+  .sidebar{height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+  .main{height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  .content{padding-bottom:24px}
+  .topbar{position:sticky;top:0}
+}
+
+/* нажатие на карточку — лёгкий отклик */
+.kpi,.rev-day,.pday,.sch-tile,.cal-cell{transform:translateZ(0)}
+.kpi:active,.sch-tile:active{transform:scale(.985)}
+
+@media (prefers-reduced-motion:reduce){
+  .anim-in,.view-enter,.anim-view>.cal-wrap,.anim-view>.day-list,
+  .cal-cell.is-today,.day-row.is-today,#scheduleContainer.loading{animation:none!important}
+}

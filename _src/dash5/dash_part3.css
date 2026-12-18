@@ -1,0 +1,81 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 3: skeletons, user menu, layout grid
+   ============================================================ */
+
+.skel{background:var(--surface-2);border-radius:var(--radius-sm);animation:skelPulse 1.5s ease-in-out infinite;min-height:44px}
+@keyframes skelPulse{0%,100%{opacity:.45}50%{opacity:.9}}
+.skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.skel-grid .skel{height:52px}
+
+/* weather widget mini-avatars */
+.ww-avatar{width:16px;height:16px;border-radius:50%;object-fit:cover;vertical-align:-3px}
+.ww-initial{
+  display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;
+  font-size:10px;font-weight:700;background:var(--accent-soft);color:var(--accent);vertical-align:-3px;
+}
+
+/* status dot (revision / voice) */
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text-3);display:inline-block;flex:0 0 auto}
+.dot.active{background:var(--accent);animation:pulseDot 1.4s infinite}
+.pm-status.rec .dot{background:var(--danger);animation:pulseDot 1s infinite}
+
+/* ---------- user popover menu ---------- */
+.popover{
+  position:absolute;top:calc(100% + 8px);right:0;z-index:120;
+  min-width:236px;padding:7px;
+  background:var(--surface);border:1px solid var(--border-2);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);
+  animation:popIn .18s cubic-bezier(.22,1,.36,1);
+}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.popover-head{display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.popover-head .pop-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.popover-head .pop-role{font-size:11px;color:var(--text-3)}
+.pop-item{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;
+  border-radius:var(--radius-sm);color:var(--text-2);font-size:14px;font-weight:500;
+  text-align:left;transition:background .16s,color .16s;cursor:pointer;
+}
+.pop-item:hover{background:var(--surface-2);color:var(--text)}
+.pop-item .ic{width:17px;height:17px;color:var(--text-3)}
+.pop-item:hover .ic{color:var(--accent)}
+.pop-item.is-danger{color:var(--danger)}
+.pop-item.is-danger .ic{color:var(--danger)}
+.pop-sep{height:1px;background:var(--border);margin:6px 4px}
+.topbar-right{position:relative}
+
+/* ---------- layout grid ---------- */
+.content{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.side-col{display:flex;flex-direction:column;gap:12px}
+.views{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:1280px){
+  .content{grid-template-columns:minmax(0,1fr) 312px;gap:16px}
+  .side-col{order:2;position:sticky;top:calc(72px + env(safe-area-inset-top,0px))}
+  .views{order:1}
+}
+@media (min-width:1024px) and (max-width:1279px){
+  .side-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+}
+
+/* mobile: page title area */
+.topbar .brand-mark{display:grid}
+@media (min-width:1024px){.topbar .brand-mark{display:none}.topbar .page-sub{display:block}}
+@media (max-width:460px){.topbar .brand-sub{display:none}.topbar-right{gap:4px}}
+
+/* info line under month nav */
+.inline-note{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-3);padding:0 2px}
+.inline-note .ic{width:15px;height:15px;color:var(--text-3)}
+
+/* attendance summary chips */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:var(--radius-full);
+  background:var(--surface-2);border:1px solid var(--border);font-size:12px;color:var(--text-2);
+}
+.chip b{color:var(--text);font-variant-numeric:tabular-nums}
+
+/* print-friendly revision sheet */
+@media print{
+  .content{display:block}
+  .side-col{display:none}
+}

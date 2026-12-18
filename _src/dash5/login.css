@@ -1,0 +1,101 @@
+/* ============================================================
+   SNBLD Dashboard v5 — страница входа (тот же дизайн-язык)
+   ============================================================ */
+
+body{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100dvh;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));
+}
+
+/* переключатель темы в углу */
+.login-theme{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:20}
+
+.auth-wrap{width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:2}
+
+.auth-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-lg),inset 0 1px 0 rgba(255,255,255,.04);
+  padding:26px 22px 22px;
+  position:relative;overflow:hidden;
+}
+.auth-card::before{
+  content:'';position:absolute;inset:0 0 auto 0;height:120px;pointer-events:none;
+  background:radial-gradient(70% 100% at 50% 0%,var(--accent-soft),transparent 70%);
+}
+.auth-card>*{position:relative}
+
+.card-logo{display:flex;justify-content:center;margin-bottom:14px}
+.card-logo img{height:52px;width:auto;object-fit:contain}
+
+.auth-card h1{font-size:1.3rem;font-weight:700;letter-spacing:-.02em;text-align:center;margin-bottom:4px}
+.auth-card .sub{font-size:.8rem;color:var(--text-3);text-align:center;margin-bottom:20px}
+
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:18px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);
+}
+.tabs button{
+  min-height:38px;border-radius:var(--radius-sm);font-size:.86rem;font-weight:600;color:var(--text-3);
+  transition:background .18s,color .18s;
+}
+.tabs button:hover{color:var(--text-2)}
+.tabs button.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm)}
+[data-theme="light"] .tabs button.active{background:#fff}
+
+#formLogin label,#formRegister label{
+  display:block;font-size:.76rem;font-weight:600;color:var(--text-2);margin:0 0 6px 2px;letter-spacing:.02em;
+}
+#formLogin input,#formRegister input{
+  width:100%;min-height:var(--tap);padding:11px 14px;margin-bottom:14px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);
+  color:var(--text);transition:border-color .18s,box-shadow .18s,background .18s;
+}
+#formLogin input:focus,#formRegister input:focus{border-color:var(--accent-line);box-shadow:var(--ring);outline:none}
+#formLogin input::placeholder,#formRegister input::placeholder{color:var(--text-3)}
+
+.input-wrap{position:relative;margin-bottom:14px}
+.input-wrap input{margin-bottom:0!important;padding-right:48px}
+.pw-toggle{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;border-radius:var(--radius-sm);display:grid;place-items:center;
+  color:var(--text-3);transition:color .18s,background .18s;
+}
+.pw-toggle:hover{color:var(--accent);background:var(--surface-3)}
+
+.primary{
+  width:100%;min-height:48px;margin-top:4px;border-radius:var(--radius-md);
+  background:var(--accent);color:var(--accent-ink);font-size:.94rem;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:filter .18s,transform .12s;
+}
+.primary:hover{filter:brightness(1.07)}
+.primary:active{transform:scale(.98)}
+.primary[disabled]{opacity:.6;pointer-events:none}
+
+.pw-strength{height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin:-4px 0 8px}
+.pw-strength-bar{height:100%;width:0;border-radius:99px;transition:width .25s,background .25s}
+.pw-strength-text{font-size:.74rem;color:var(--text-3);margin-bottom:14px;min-height:16px}
+
+.error-msg{
+  margin-top:12px;padding:10px 12px;border-radius:var(--radius-sm);
+  background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);
+  color:var(--danger);font-size:.82rem;text-align:center;
+}
+.success-msg{
+  margin-top:12px;padding:10px 12px;border-radius:var(--radius-sm);
+  background:var(--accent-soft);border:1px solid var(--accent-line);
+  color:var(--accent);font-size:.82rem;text-align:center;
+}
+
+.auth-foot{
+  text-align:center;font-size:.74rem;color:var(--text-3);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.auth-foot .dot-sep{opacity:.5}
+
+@media (max-width:380px){
+  .auth-card{padding:22px 16px 18px;border-radius:var(--radius-lg)}
+  .auth-card h1{font-size:1.18rem}
+}

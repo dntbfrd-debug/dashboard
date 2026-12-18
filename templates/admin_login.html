@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Админ-вход</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', system-ui, sans-serif; background: #1a1a1a; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .login-form { background: rgba(255,255,255,0.08); padding: 40px; border-radius: 12px; width: 300px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 6px; background: rgba(255,255,255,0.1); color: #fff; font-family: inherit; }
+        button { width: 100%; padding: 12px; background: #4ade80; border: none; border-radius: 6px; color: #111; cursor: pointer; font-weight: 600; font-family: inherit; }
+        button:hover { filter: brightness(1.1); }
+        .error { color: #f44336; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <form class="login-form" method="POST" action="/admin/login">
+        <h2 style="margin-bottom:16px">Админ-вход</h2>
+        <input type="password" name="password" placeholder="Пароль" required>
+        <button type="submit">Войти</button>
+        <div class="error" id="error"></div>
+    </form>
+    <script>
+        const form = document.querySelector('form');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            try {
+                const resp = await fetch('/admin/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({password: formData.get('password')})
+                });
+                const data = await resp.json();
+                if (data.success) window.location.href = '/admin';
+                else document.getElementById('error').textContent = data.error;
+            } catch(err) { document.getElementById('error').textContent = 'Ошибка'; }
+        });
+    </script>
+<script>
+(function(){var usesZoom='zoom' in document.documentElement.style;function applyZoom(z,bW){var el=document.documentElement;if(z>1){if(usesZoom){el.style.zoom=z}else{el.style.transform='scale('+z+')';el.style.transformOrigin='top left';el.style.width=(100/z)+'vw';el.style.height=(100/z)+'vh'}document.body.style.maxWidth=(bW/z)+'px';document.body.style.margin='0 auto';document.body.style.overflowX='hidden'}else{el.style.zoom='';el.style.transform='';el.style.transformOrigin='';el.style.width='';el.style.height='';document.body.style.maxWidth='';document.body.style.margin='';document.body.style.overflowX=''}}function getZoom(w){if(w>=2400)return 2.0;if(w>=1800)return 1.75;if(w>=1400)return 1.5;if(w>=1000)return 1.25;return 1}var z=getZoom(window.innerWidth);applyZoom(z,window.innerWidth);window.addEventListener('resize',function(){var oW=window.innerWidth;if(!usesZoom&&z>1){document.documentElement.style.transform='';oW=window.innerWidth}if(usesZoom&&z>1){document.documentElement.style.zoom='';oW=window.innerWidth}var nz=getZoom(oW);if(nz!==z){z=nz}applyZoom(z,oW)})})();
+</script>
+</body>
+</html>

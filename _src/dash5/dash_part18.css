@@ -1,0 +1,148 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 18: масштаб под большой монитор.
+
+   Владелец: «поработай над масштабом на моём 2К мониторе, на ПК всё очень мелкое».
+
+   Два слоя:
+   1) авто-масштаб интерфейса по ширине экрана (scale.js), плюс ручной
+      регулятор в меню профиля — «Авто» и шаги по 5 %;
+   2) на широких экранах используем место по-настоящему: шире правая колонка,
+      просторнее полосы, выше график и таблица, крупнее подписи.
+
+   ВАЖНО про масштаб: медиазапросы считают ширину ОКНА (без масштаба), а макет
+   внутри zoom уже сжат. Поэтому правила «широкий макет» висят на классах
+   html.ui-wide / html.ui-xwide, которые ставит scale.js по фактической ширине
+   макета (ширина окна ÷ масштаб). Иначе на 2К с масштабом 130 % правила
+   срабатывали по 2560, а места в макете было всего 1969 — правую колонку
+   выдавливало за экран.
+   ============================================================ */
+
+/* ---------- 1. ручной регулятор масштаба в меню профиля ---------- */
+.scale-row{padding:10px 12px 8px}
+.scale-row .sr-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.scale-row .sr-top .ic{width:15px;height:15px;color:var(--text-3);flex:0 0 auto}
+.scale-row .sr-top span{font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.01em}
+.scale-row .sr-top b{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.scale-ctl{display:flex;align-items:center;gap:6px}
+.scale-ctl button{
+  height:30px;min-width:30px;padding:0 9px;border-radius:9px;flex:0 0 auto;
+  background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);
+  font-size:12px;font-weight:600;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:color .16s ease,border-color .16s ease,background .16s ease,transform .18s var(--eas-spring);
+}
+.scale-ctl button:hover{color:var(--text);border-color:var(--border-strong);transform:translateY(-1px)}
+.scale-ctl button:active{transform:translateY(0) scale(.97)}
+.scale-ctl button:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+.scale-ctl button.on{border-color:var(--accent-line);color:var(--accent);background:var(--accent-soft)}
+.scale-ctl .sr-track{
+  flex:1 1 auto;height:4px;border-radius:99px;background:var(--surface-3);overflow:hidden;position:relative;
+}
+.scale-ctl .sr-track i{
+  position:absolute;inset:0 auto 0 0;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .26s var(--eas-out);
+}
+
+/* ---------- 2. широкий макет (классы ставит scale.js) ---------- */
+
+/* макет от 1400 CSS px: просторнее поля и колонки */
+html.ui-wide{--shell-max:1600px}
+/* широкая таблица графика не имеет права выдавливать правую колонку за экран:
+   у флекс-элемента по умолчанию min-width:auto — снимаем, скролл живёт внутри таблицы */
+html.ui-wide .views{min-width:0}
+html.ui-wide .views > *{min-width:0}
+html.ui-wide .content{padding-left:26px;padding-right:26px;grid-template-columns:minmax(0,1fr) 352px}
+html.ui-wide .kpi-row{gap:12px}
+html.ui-wide .kpi{padding:15px 16px;border-radius:16px}
+html.ui-wide .kpi-value{font-size:clamp(24px,1.35vw,30px)}
+html.ui-wide .side-row{padding-top:11px;padding-bottom:11px}
+html.ui-wide .side-row b{font-size:16px}
+html.ui-wide .weather .w-temp{font-size:34px}
+html.ui-wide .chart-box,html.ui-wide .chart-wrap{min-height:280px}
+
+/* макет от 1700 CSS px: потолка ширины нет, места хватает с запасом */
+html.ui-xwide{--shell-max:100%}
+html.ui-xwide .content{grid-template-columns:minmax(0,1fr) 396px}
+html.ui-xwide .kpi-value{font-size:clamp(26px,1.25vw,33px)}
+html.ui-xwide .card{padding:20px 22px}
+html.ui-xwide .side-widget{padding:16px 18px}
+html.ui-xwide .sch-table th,html.ui-xwide .sch-table td{padding-top:12px;padding-bottom:12px}
+html.ui-xwide .emp-cell{min-width:190px}
+html.ui-xwide .chat-tile{min-height:200px}
+/* подписи и цифры крупнее — читаемость с расстояния */
+html.ui-xwide .section-title{font-size:12px;letter-spacing:.08em}
+html.ui-xwide .side-row span{font-size:13px}
+html.ui-xwide .side-row b{font-size:17px}
+html.ui-xwide .ks-stat b{font-size:18px}
+html.ui-xwide .emp-filter .emp-chip{font-size:13px}
+
+/* ---------- 2.1. что можно прокрутить — видно ---------- */
+/* таблица графика (37 колонок) и лента сотрудников скроллятся вбок; раньше это
+   читалось как «обрезано справа». Мягкое затухание у правой кромки говорит
+   «дальше есть» и ничего не перекрывает (pointer-events:none). */
+.schedule-scroll,.table-wrap,.emp-filter{position:relative}
+.schedule-scroll::after,.table-wrap::after,.emp-filter.is-scrollable::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--surface) 85%);
+  opacity:.9;z-index:2;
+}
+html[data-theme="light"] .schedule-scroll::after,
+html[data-theme="light"] .table-wrap::after,
+html[data-theme="light"] .emp-filter.is-scrollable::after{
+  background:linear-gradient(90deg,transparent,var(--surface-2) 85%);
+}
+
+/* ---------- 2.2. длинный список сотрудников можно свернуть ---------- */
+html.ui-wide .mgmt-list{transition:max-height .3s var(--eas-out)}
+html.ui-wide .mgmt.mgmt-collapsed .mgmt-list{max-height:0!important;overflow:hidden}
+.mgmt-toggle{
+  margin-left:auto;height:26px;padding:0 10px;border-radius:8px;
+  background:var(--surface-3);border:1px solid var(--border);color:var(--text-2);
+  font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+  transition:color .16s ease,border-color .16s ease;
+}
+.mgmt-toggle:hover{color:var(--text);border-color:var(--border-strong)}
+.mgmt-title{display:flex;align-items:center;gap:8px}
+
+/* ---------- 3. широкий экран: радиус блюра меньше ---------- */
+/* стекло на тёмной теме выглядит так же, а стоит дешевле:
+   замер 2560×1440 — 34–38 fps → 41–43 fps при 12 слоях блюра */
+@media (min-width:1900px){
+  .topbar{backdrop-filter:blur(11px) saturate(1.35);-webkit-backdrop-filter:blur(11px) saturate(1.35)}
+  .bottom-nav{backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
+  .sidebar{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+  .toast{backdrop-filter:blur(9px) saturate(1.25);-webkit-backdrop-filter:blur(9px) saturate(1.25)}
+  .modal-overlay,.purchase-modal,.ks-overlay{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+}
+
+/* ---------- 3.1. каркас панели: прокрутка только внутри .main ---------- */
+/* Было ДВА вложенных вертикальных скроллера — страница и .main, и оба с запретом
+   передачи прокрутки. В режиме «списком» это давало «прокрутил вниз — наверх уже
+   не вернуться»: события уходили то в один, то в другой. Теперь прокрутка одна —
+   внутри .main (как в настольных приложениях), страница не скроллится вовсе. */
+/* clip, а не hidden: hidden всё ещё разрешает ПРОГРАММНУЮ прокрутку, и код
+   «прокрутить к сегодняшнему дню» (scrollIntoView) уводил корень за экран —
+   а вернуть его вручную уже нельзя, потому что прокрутка запрещена. */
+html.dash-app{height:100%;overflow:clip}
+html.dash-app body{height:100%;overflow:clip;overscroll-behavior:none}
+html.dash-app .app{height:100dvh;min-height:0;overflow:clip}
+html.dash-app .main{
+  height:100%;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;
+}
+@media (min-width:1024px){
+  /* сайдбар не растягивается на всю высоту контента (из-за этого .app вырастал
+     выше окна и появлялся второй скроллбар страницы) */
+  html.dash-app .sidebar{align-self:flex-start;height:100dvh;overflow-y:auto;overscroll-behavior-y:auto}
+}
+
+/* ---------- 4. низкие экраны (ноутбук 1366×768) не ломать ---------- */
+@media (min-height:560px) and (max-height:820px){
+  html.ui-wide .chart-box,html.ui-wide .chart-wrap{min-height:230px}
+  html.ui-wide .content{grid-template-columns:minmax(0,1fr) 330px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .scale-ctl .sr-track i{transition:none!important}
+}

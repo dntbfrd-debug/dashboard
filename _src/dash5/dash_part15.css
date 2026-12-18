@@ -1,0 +1,99 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 15: адаптивность, нативность, устойчивость.
+
+   Владелец: «на мобиле всплывающие окна не помещаются в ширину экрана...
+   продолжай визуал прокачивать! адаптивность и нативность!»
+
+   РАЗОБРАННЫЙ БАГ: декоративный блик у виджета погоды (`.weather::before`,
+   right:-25%) вылезал за правый край, а `.weather` не обрезал его →
+   документ становился шире экрана на 88px (438 против 350) → вся мобильная
+   страница прокручивалась вбок, а окна (position:fixed) съезжали в сторону.
+   Лечение: хост обрезает декор + страховка overflow-x:clip на мобиле.
+   ============================================================ */
+
+/* ---------- 1. декор не имеет права расширять страницу ---------- */
+.weather,.side-widget,.chat-tile,.w-left,.w-right{
+  position:relative;overflow:hidden;
+}
+.chat-badge{overflow:visible}                      /* бейджу нужно чуть выходить за кнопку */
+
+/* страховка: любой декор, торчащий за край, не даёт боковой прокрутки.
+   clip (не hidden) — не создаёт контейнер прокрутки, sticky внутри работает. */
+@media (max-width:1023px){
+  html,body{overflow-x:clip}
+}
+
+/* ---------- 2. нативность на тач-устройствах ---------- */
+button,.btn,.icon-btn,.emp-chip,.chip,.badge,.side-item,.tabs button,.pill,
+.bottom-nav button,.week-strip *,.w-hourly *,.table-wrap *{
+  touch-action:manipulation;                        /* убирает задержку и зум по двойному тапу */
+}
+button,.btn,.icon-btn,.emp-chip,.chip,.side-item,.tabs button,.bottom-nav button{
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+input,textarea{-webkit-user-select:text;user-select:text}
+
+/* горизонтальные ленты: родная инерция, скрытая полоса, прилипание */
+.week-strip,.w-hourly,.w-chat-msgs{
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  scrollbar-width:none;
+}
+/* Таблица графика — единственная двухосевая прокрутка на странице.
+   С `contain` она «залипала»: прокрутив таблицу до конца, страницу было уже
+   не проскроллить (владелец: «проскроллил график вниз — обратно наверх не могу»).
+   По вертикали отдаём прокрутку странице — она докручивается до конца и уходит выше. */
+.table-wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto;overscroll-behavior-x:contain}
+.week-strip::-webkit-scrollbar,.w-hourly::-webkit-scrollbar,.w-chat-msgs::-webkit-scrollbar{
+  width:0;height:0;
+}
+.wh-item{scroll-snap-align:start}
+
+/* ---------- 3. окна на узких экранах (320–380px) ---------- */
+@media (max-width:380px){
+  .modal-overlay{padding:8px}
+  .modal,.pm-box{border-radius:18px}
+  .modal{padding:18px 15px 16px}
+  .pm-box{padding:16px 14px}
+  .modal h3{font-size:16px}
+  .modal-btns{gap:8px}
+  .modal-btns > button{flex:1 1 calc(50% - 4px);min-height:46px}
+  .pm-btns{gap:8px}
+  .pm-btn-save,.pm-clear{flex:1 1 100%}
+  .pm-action{flex:1 1 calc(50% - 4px)}
+  .modal-input{font-size:26px}
+  .bottom-nav button{font-size:10px}
+  .emp-chip{padding:5px 9px;font-size:12px}
+}
+
+/* совсем узкий экран */
+@media (max-width:330px){
+  .modal,.pm-box{border-radius:16px}
+  .modal{padding:16px 12px 14px}
+  .modal-btns > button{flex:1 1 100%}
+  .pm-action{flex:1 1 100%}
+  .kpi-row{grid-template-columns:1fr}
+}
+
+/* ---------- 4. окна на низком экране (альбомная ориентация) ---------- */
+@media (max-height:560px){
+  .modal,.pm-box{max-height:94dvh}
+  .modal h3{margin-bottom:8px}
+  .modal-btns{margin-top:10px}
+}
+
+/* ---------- 5. боковые вырезы в альбомной ориентации ---------- */
+@media (orientation:landscape) and (max-width:900px){
+  .modal-overlay,.purchase-modal{
+    padding-left:calc(10px + env(safe-area-inset-left,0px));
+    padding-right:calc(10px + env(safe-area-inset-right,0px));
+  }
+  .bottom-nav{
+    padding-left:calc(6px + env(safe-area-inset-left,0px));
+    padding-right:calc(6px + env(safe-area-inset-right,0px));
+  }
+}
+
+/* ---------- 6. окна: внутренняя прокрутка и удобный низ ---------- */
+.modal,.pm-box{overflow-y:auto;overscroll-behavior:contain}
+.modal-btns,.pm-btns{padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}
+.pm-textarea{min-height:96px;resize:vertical}

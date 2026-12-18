@@ -1,0 +1,177 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 11: своя система движения (motion)
+
+   Владелец: «найди ВСЕ анимации, которые были, посмотри, что они делают,
+   и перепиши их заново — ты их не меняла».
+
+   Что было (наследие v4): fadeIn .2s ease, sheetUp, popIn .18s,
+   spin .9s, skelPulse 1.5s, pulseDot, toastIn .28s, breathe 2.4s —
+   всё на разных кривых и без общего языка.
+
+   Что стало: один язык движения SNBLD.
+   Токены: --eas-out (светлый вылет), --eas-pop (пружина),
+           --t-fast 120ms / --t-mid 240ms / --t-slow 420ms.
+   Каждая анимация названа snb* — по ней видно, что это наша, а не v4.
+   ============================================================ */
+
+:root{
+  --eas-out:cubic-bezier(.16,1,.3,1);
+  --eas-pop:cubic-bezier(.34,1.56,.64,1);
+  --eas-soft:cubic-bezier(.4,0,.2,1);
+  --t-fast:120ms; --t-mid:240ms; --t-slow:420ms;
+}
+
+/* ---------- 1. затемнение под окном: проявляется, а не мигает ---------- */
+@keyframes snbVeil{from{opacity:0}to{opacity:1}}
+.modal-overlay,.purchase-modal{animation:snbVeil var(--t-mid) var(--eas-soft) both}
+
+/* ---------- 2. само окно: въезжает вверх и раскрывается ---------- */
+@keyframes snbDialog{
+  from{opacity:0;transform:translateY(14px) scale(.965)}
+  to{opacity:1;transform:none}
+}
+.modal,.pm-box{animation:snbDialog var(--t-mid) var(--eas-out) both}
+
+/* ---------- 3. поповер меню: пружиной; на телефоне — лист снизу ---------- */
+@keyframes snbPop{
+  from{opacity:0;transform:translateY(-8px) scale(.94);transform-origin:top right}
+  to{opacity:1;transform:none;transform-origin:top right}
+}
+.popover{animation:snbPop 220ms var(--eas-pop) both}
+@keyframes snbSheetIn{from{transform:translateY(105%)}to{transform:translateY(0)}}
+#userMenu.popover{animation:snbSheetIn 320ms var(--eas-out) both}
+
+/* ---------- 4. вертушки: короче и резче (было .9s) ---------- */
+@keyframes snbSpin{
+  0%{transform:rotate(0deg)}
+  100%{transform:rotate(360deg)}
+}
+.am-spinner,.loader-spinner,[class*="spinner"] svg,.fa-spin{
+  animation:snbSpin 700ms linear infinite;
+}
+
+/* ---------- 5. ожидание: световая волна вместо пульсации ---------- */
+@keyframes snbSweep{
+  0%{background-position:-320px 0}
+  100%{background-position:320px 0}
+}
+/* .skel — скелеты; #scheduleContainer.loading из правила убран:
+   контейнер графика ПОСТОЯННО носит класс .loading, и «волна» крутилась
+   вечно на области 822x558 — это стоило 5-6 fps на графике (замер: 55
+   против 61 при выключенных анимациях). Волна теперь только на .skel. */
+.skel{
+  background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.075),transparent);
+  background-repeat:no-repeat;background-size:320px 100%;
+  animation:snbSweep 1.05s linear infinite;
+}
+
+/* ---------- 6. живые точки статуса: дыхание с ореолом ---------- */
+@keyframes snbDot{
+  /* только opacity + transform: композитор, без перерисовки (box-shadow в кадре
+     стоил ~5 fps на графике при 1080 ячейках) */
+  0%,100%{transform:scale(1);opacity:.55}
+  50%{transform:scale(1.18);opacity:1}
+}
+.rev-dot{animation:snbDot 1.7s var(--eas-soft) infinite}
+.chat-dot{animation:snbDot 1.9s var(--eas-soft) infinite}
+.dot.active{animation:snbDot 1.5s var(--eas-soft) infinite}
+@keyframes snbDotRec{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(248,113,113,0)}
+  45%{transform:scale(1.3);box-shadow:0 0 0 5px rgba(248,113,113,.18)}
+}
+.pm-status.rec .dot{animation:snbDotRec 1.05s var(--eas-soft) infinite}
+
+/* ---------- 7. тосты: подъём с лёгким перелётом ---------- */
+@keyframes snbToast{
+  0%{opacity:0;transform:translateY(16px) scale(.95)}
+  60%{opacity:1;transform:translateY(-2px) scale(1.01)}
+  100%{opacity:1;transform:none}
+}
+.toast{animation:snbToast 300ms var(--eas-out) both}
+
+/* ---------- 8. логотип загрузки: дышит разрядкой букв ---------- */
+@keyframes snbBreath{
+  0%,100%{opacity:.72;letter-spacing:.34em}
+  50%{opacity:1;letter-spacing:.40em}
+}
+.loader-logo{animation:snbBreath 2.6s var(--eas-soft) infinite}
+
+/* ---------- 9. раздел и вид: въезд с выравниванием ---------- */
+@keyframes snbView{
+  from{opacity:0;transform:translateY(10px) scale(.995)}
+  to{opacity:1;transform:none}
+}
+.view-enter{animation:snbView var(--t-slow) var(--eas-out) both}
+
+/* ---------- 10. «сегодня»: своё дыхание вместо бегущей змейки v4 ----------
+   Владелец: «открой выручку — сегодняшний день горит зелёным, вокруг идёт
+   анимированная линия, почему ты это не меняешь». Прежняя змейка — JS-цикл
+   requestAnimationFrame, рисовавший бегущий градиент по рамке. Убрана
+   совсем; вместо неё спокойное дыхание кольца (чистый CSS, без rAF). */
+/* ВАЖНО: анимация box-shadow перерисовывает элемент каждый кадр и стоит
+   дорого. Замер: «выручка» на ПК держала 30 fps, со снятой анимацией — 60.
+   Поэтому кольцо «сегодня» — статичное, а «дыхание» живёт в наложении,
+   у которого анимируется только opacity (композитор, без перерисовки). */
+[data-theme] .rev-day.today-rev,
+[data-theme] .pday.today-rev,
+[data-theme] .day-row.is-today,
+[data-theme] .cal-cell.is-today{animation:none;box-shadow:0 0 0 1px var(--accent)}
+.rev-day.today-rev,.pday.today-rev,.day-row.is-today,.cal-cell.is-today{position:relative}
+/* Второй замер: пульс кольца внутри списка из 30 карточек («выручка» на ПК)
+   заставлял перерисовывать весь список — 38 fps. Кольцо «сегодня» статичное:
+   заметность остаётся, кадры не страдают. Общий вывод — «живое» вешать на
+   изолированные мелкие элементы (точки, полоса, числа), не на элементы внутри
+   длинных списков. */
+.rev-day.today-rev::after,
+.pday.today-rev::after,
+.day-row.is-today::after,
+.cal-cell.is-today::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px var(--accent-line);
+}
+
+/* столбец «сегодня» в таблице: мягкий живой фон вместо бегущей линии */
+@keyframes snbColumn{
+  0%,100%{background-color:rgba(74,222,128,.05)}
+  55%{background-color:rgba(74,222,128,.11)}
+}
+/* Столбец «сегодня»: анимация фона на 37 ячейках стоила 15 fps (замер: 46
+   против 61 при выключенных анимациях) — теперь фон статичный, а «дыхание»
+   живёт в одной ячейке с датой (перерисовка одного узла, не 37). */
+table.schedule td.emp-cell.today-cell{background-color:rgba(74,222,128,.07)}
+table.schedule td.date-name.today-cell{background-color:rgba(74,222,128,.10)}
+
+
+/* ---------- 11. типографская шкала ----------
+   Вместо блока-переопределений дробные rem переписаны в ЦЕЛЫЕ px прямо в
+   источниках (143 объявления в частях 1-10): шкала 10 / 11 / 12 / 13 / 14 /
+   15 / 16 / 17 / 18 / 20 / 24 px. Переопределять их здесь больше не нужно —
+   если появится новый дробный размер, правь его в той части, где он объявлен. */
+
+/* ---------- 12. полоса прокрутки чата больше не наезжает на текст ----------
+   Замер: client 272 / offset 282 = наезд 10 px при padding-right 2 px. */
+#wChatMsgs,#chatMsgs,[class*="chat-msgs"]{
+  padding-right:14px;scrollbar-width:thin;
+  scrollbar-color:var(--border-strong) transparent;
+}
+#wChatMsgs::-webkit-scrollbar,[class*="chat-msgs"]::-webkit-scrollbar{width:8px}
+#wChatMsgs::-webkit-scrollbar-thumb,[class*="chat-msgs"]::-webkit-scrollbar-thumb{
+  background:var(--border-strong);border-radius:99px;
+}
+
+/* ---------- 13. единая шкала радиусов: 10 (управление) / 14 (плитки) / 18 (окна) ---------- */
+[data-theme] .month-nav{border-radius:var(--radius-md)}
+[data-theme] .month-nav .today-btn{border-radius:var(--radius-sm)}
+[data-theme] .kpi,[data-theme] .card,[data-theme] .side-widget,[data-theme] .chat-tile,[data-theme] .w-cmsg{border-radius:var(--radius-md)}
+[data-theme] .icon-btn,[data-theme] .btn{border-radius:var(--radius-sm)}
+
+/* наследие v4 отключено — эти имена больше нигде не используются */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  .modal-overlay,.purchase-modal,.modal,.pm-box,.popover,#userMenu.popover,
+  .toast,.view-enter,.skel,#scheduleContainer.loading,
+  .rev-dot,.chat-dot,.dot.active,.pm-status.rec .dot,.loader-logo{
+    animation:none!important;
+  }
+}

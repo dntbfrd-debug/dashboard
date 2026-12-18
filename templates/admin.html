@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Админ-панель - Пользователи</title>
+    <link rel="icon" href="/admin-favicon?v=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #4ade80;
+            --card-bg: rgba(255,255,255,0.06);
+            --card-border: rgba(255,255,255,0.10);
+            --text-primary: #eee;
+            --text-secondary: #999;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', system-ui, sans-serif;
+            background:#2a2a2a;background-image:linear-gradient(180deg,#3a3a3a 0%,#2a2a2a 40%,#1a1a1a 100%);color: var(--text-primary);
+            padding: 16px 20px; min-height: 100vh;
+        }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .top-bar h1 { font-size: 1.3rem; display: flex; align-items: center; gap: 10px; }
+        .top-bar h1 i { color: var(--accent); }
+        .nav { display: flex; gap: 8px; }
+        .nav a {
+            color: var(--text-secondary); text-decoration: none; padding: 8px 16px;
+            border: 1px solid var(--card-border); border-radius: 10px;
+            background: var(--card-bg); font-size: .85rem; transition: all .2s;
+        }
+        .nav a:hover, .nav a.active { border-color: var(--accent); color: #fff; }
+        .nav a.logout { border-color: rgba(231,76,60,.2); color: #e74c3c; font-size: .85rem; }
+
+        .users-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .user-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 14px; padding: 18px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .user-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+        .user-avatar {
+            width: 48px; height: 48px; border-radius: 50%;
+            background: rgba(74,222,128,.12); color: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1.3rem; flex-shrink: 0;
+        }
+        .user-info { min-width: 0; }
+        .user-name { font-size: 1.1rem; font-weight: 600; }
+        .user-meta { font-size: .78rem; color: var(--text-secondary); margin-top: 3px; }
+        .user-meta .ok { color: #4caf50; }
+        .user-meta .bad { color: #f44336; }
+
+        .btn {
+            padding: 8px 16px; border: 1px solid var(--card-border); border-radius: 8px;
+            cursor: pointer; font-size: .8rem; background: var(--card-bg); color: var(--text-secondary);
+            transition: all .15s; font-family: inherit; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn:hover { border-color: var(--accent); color: #fff; }
+        .btn.danger { color: #e74c3c; border-color: rgba(231,76,60,.2); }
+        .btn.danger:hover { background: rgba(231,76,60,.1); }
+
+        form.inline { display: inline; }
+
+        @media(max-width:800px) { .users-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="top-bar">
+    <h1><i class="fas fa-users"></i>Пользователи</h1>
+    <div class="nav">
+        <a href="/admin" class="active"><i class="fas fa-users"></i> Польз.</a>
+        <a href="/admin/keys"><i class="fas fa-key"></i> Ключи</a>
+        <a href="/admin/logout" class="logout"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+</div>
+
+<div class="users-grid">
+    {% for user in users %}
+    <div class="user-card">
+        <div class="user-left">
+            <div class="user-avatar">{{ user.login[0].upper() if user.login else '?' }}</div>
+            <div class="user-info">
+                <div class="user-name">{{ user.login }}</div>
+                <div class="user-meta">{{ user.role or 'worker' }} | 
+                    <span class="{{ 'ok' if user.status == 'Активен' else 'bad' }}">{{ user.status }}</span>
+                    {% if user.hwid %}| {{ user.hwid[:12] }}{% endif %}
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+            {% if user.status == 'Активен' %}
+            <form method="POST" action="/admin/user/{{ user.id }}/block" class="inline">
+                <button class="btn danger"><i class="fas fa-ban"></i></button>
+            </form>
+            {% else %}
+            <form method="POST" action="/admin/user/{{ user.id }}/unblock" class="inline">
+                <button class="btn" style="color:#4caf50"><i class="fas fa-check"></i></button>
+            </form>
+            {% endif %}
+            <form method="POST" action="/admin/user/{{ user.id }}/delete" class="inline" onsubmit="return confirm('Удалить {{ user.login }}?')">
+                <button class="btn danger"><i class="fas fa-trash"></i></button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+    {% if not users %}
+    <div style="grid-column:1/-1;text-align:center;color:var(--text-secondary);font-size:1rem">Нет пользователей</div>
+    {% endif %}
+</div>
+
+{% if employees %}
+<h2 style="margin-top:40px;margin-bottom:16px;display:flex;align-items:center;gap:10px"><i class="fas fa-user-tie" style="color:var(--accent)"></i>Сотрудники</h2>
+<div class="users-grid">
+    {% for emp in employees %}
+    <div class="user-card">
+        <div class="user-left">
+            <div class="user-avatar">{{ emp.name[0].upper() if emp.name else '?' }}</div>
+            <div class="user-info">
+                <div class="user-name">{{ emp.name }}</div>
+                <div class="user-meta">
+                    ID: {{ emp.id }}
+                    {% if emp.user_id %}| Привязан к User #{{ emp.user_id }}{% endif %}
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+            <form method="POST" action="/admin/delete_employee/{{ emp.id }}" class="inline" onsubmit="return confirm('Удалить сотрудника {{ emp.name }}?')">
+                <button class="btn danger"><i class="fas fa-trash"></i></button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<script>(function(){var u='zoom' in document.documentElement.style;function a(z,b){var e=document.documentElement;if(z>1){if(u){e.style.zoom=z}else{e.style.transform='scale('+z+')';e.style.transformOrigin='top left';e.style.width=(100/z)+'vw';e.style.height=(100/z)+'vh'}document.body.style.maxWidth=(b/z)+'px';document.body.style.margin='0 auto';document.body.style.overflowX='hidden'}else{e.style.zoom='';e.style.transform='';e.style.transformOrigin='';e.style.width='';e.style.height='';document.body.style.maxWidth='';document.body.style.margin='';document.body.style.overflowX=''}}function g(w){if(w>=2400)return 2.0;if(w>=1800)return 1.75;if(w>=1400)return 1.5;if(w>=1000)return 1.25;return 1}var z=g(window.innerWidth);a(z,window.innerWidth);window.addEventListener('resize',function(){var o=window.innerWidth;if(!u&&z>1){document.documentElement.style.transform='';o=window.innerWidth}if(u&&z>1){document.documentElement.style.zoom='';o=window.innerWidth}var n=g(o);if(n!==z){z=n}a(z,o)})})();</script>
+</body>
+</html>
+

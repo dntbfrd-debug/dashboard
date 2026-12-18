@@ -1,0 +1,389 @@
+<a href="#viewSchedule" class="skip-link">Перейти к содержимому</a>
+
+<div id="loadingScreen">
+  <div class="loader-logo">SNBLD</div>
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Загружаю панель…</div>
+</div>
+
+<div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+<div class="app">
+
+  <!-- ══ левая навигация (десктоп) ══ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-leaf"></use></svg></span>
+      <div class="brand-text">
+        <div class="brand-name">SNBLD</div>
+        <div class="brand-sub">панель сотрудника</div>
+      </div>
+    </div>
+
+    <nav class="side-nav" aria-label="Разделы">
+      <button type="button" class="side-item" data-tab="schedule" onclick="switchTab('schedule')"><svg class="ic"><use href="#i-grid"></use></svg><span>График</span></button>
+      <button type="button" class="side-item" data-tab="revenue" onclick="switchTab('revenue')"><svg class="ic"><use href="#i-coins"></use></svg><span>Выручка</span></button>
+      <button type="button" class="side-item" data-tab="purchase" onclick="switchTab('purchase')"><svg class="ic"><use href="#i-cart"></use></svg><span>Закуп</span></button>
+      <button type="button" class="side-item" data-tab="arrivals" onclick="switchTab('arrivals')"><svg class="ic"><use href="#i-box"></use></svg><span>Приход</span></button>
+      <button type="button" class="side-item" data-tab="revision" onclick="switchTab('revision')"><svg class="ic"><use href="#i-clipboard"></use></svg><span>Ревизия</span></button>
+    </nav>
+
+    <!-- блок «сотрудник» убран: владелец сказал «зачем эта панелька, убери её вообще,
+         это бесполезная информация». Профиль и настройки — только в меню аватара справа. -->
+  </aside>
+
+  <!-- ══ основная область ══ -->
+  <div class="main">
+
+    <header class="topbar">
+      <button type="button" class="icon-btn side-toggle" id="sideToggle" onclick="toggleSide()" title="Скрыть/показать меню" aria-label="Скрыть или показать боковое меню" aria-expanded="true"><svg class="ic ic-sm"><use href="#i-menu"></use></svg></button>
+
+      <div class="topbar-left">
+        <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-leaf"></use></svg></span>
+        <div style="min-width:0">
+          <div class="page-title" id="pageTitle">График</div>
+          <div class="page-sub" id="pageSub">—</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="revDot" class="rev-dot hidden" title="Не заполнена выручка"></span>
+
+        <div class="theme-switch" role="group" aria-label="Тема оформления">
+          <button type="button" id="thmDark" onclick="setTheme('dark')" title="Тёмная тема" aria-label="Тёмная тема"><svg class="ic"><use href="#i-moon"></use></svg></button>
+          <button type="button" id="thmLite" onclick="setTheme('light')" title="Светлая тема" aria-label="Светлая тема"><svg class="ic"><use href="#i-sun"></use></svg></button>
+          <button type="button" id="thmAuto" onclick="setTheme('auto')" title="Как в системе" aria-label="Как в системе"><svg class="ic"><use href="#i-monitor"></use></svg></button>
+        </div>
+
+        <button type="button" class="icon-btn top-chat" id="chatBtn" onclick="openChat()" title="Чат смены" aria-label="Чат смены"><svg class="ic ic-sm"><use href="#i-telegram"></use></svg><span class="chat-badge hidden" id="chatBadge">0</span></button>
+
+        <button type="button" class="icon-btn top-refresh" onclick="refreshAll()" title="Обновить данные" aria-label="Обновить"><svg class="ic ic-sm"><use href="#i-refresh"></use></svg></button>
+
+        <button type="button" class="user-chip" id="userChip" onclick="toggleUserMenu(event)" aria-haspopup="menu" aria-expanded="false">
+          <span class="avatar" id="selfAva"></span>
+          <span class="u-name" id="userInfo"></span>
+          <svg class="ic ic-sm"><use href="#i-chevron-down"></use></svg>
+        </button>
+
+        <div class="popover hidden" id="userMenu" role="menu" aria-label="Профиль">
+          <div class="popover-head">
+            <span class="avatar avatar-lg" id="menuAva"></span>
+            <div style="min-width:0">
+              <div class="pop-name" id="menuName">—</div>
+              <div class="pop-role">сотрудник</div>
+            </div>
+          </div>
+          <button type="button" class="pop-item" role="menuitem" onclick="menuAct('refresh')"><svg class="ic"><use href="#i-refresh"></use></svg>Обновить данные</button>
+          <label class="pop-item" role="menuitem"><svg class="ic"><use href="#i-camera"></use></svg>Сменить аватар<input type="file" accept="image/*" style="display:none" onchange="uploadSelfAvatar(event)" aria-label="Загрузить фото профиля"></label>
+          <button type="button" class="pop-item" role="menuitem" onclick="menuAct('pw')"><svg class="ic"><use href="#i-key"></use></svg>Сменить пароль</button>
+          <div class="pop-sep"></div>
+          <button type="button" class="pop-item is-danger" role="menuitem" onclick="menuAct('out')"><svg class="ic"><use href="#i-logout"></use></svg>Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ══ виджеты (справа на десктопе, сверху на мобильном) ══ -->
+      <section class="side-col" aria-label="Виджеты">
+        <div id="weatherWidget" class="weather hidden">
+          <div class="w-top">
+            <div class="w-left">
+              <div class="w-icon"><i class="fas fa-sun"></i></div>
+              <div>
+                <span class="w-temp" id="wTemp">--°</span>
+                <span class="w-desc" id="wDesc">загрузка…</span>
+              </div>
+            </div>
+            <div class="w-right">
+              <div class="w-date" id="wDate"></div>
+              <div class="w-workers" id="wWorkers"></div>
+            </div>
+          </div>
+          <div class="w-hourly" id="wHourly"></div>
+        </div>
+
+        <div class="side-widget" id="monthSummary">
+          <h4><i class="fas fa-chart"></i> Итоги месяца</h4>
+          <div class="side-rows">
+            <div class="side-row"><span>Выручка</span><b id="msRev">—</b></div>
+            <div class="side-row"><span>Заполнено дней</span><b id="msDays">—</b></div>
+            <div class="side-row"><span>Смен по графику</span><b id="msShifts">—</b></div>
+            <div class="side-row"><span>Лучший день</span><b id="msBest">—</b></div>
+          </div>
+          <div class="mini-chart" id="msChart"></div>
+          <div class="mini-legend"><span id="msChartFrom"></span><span id="msChartTo"></span></div>
+        </div>
+
+        <div id="chatTile" class="weather hidden chat-tile">
+          <div class="card-head" style="padding:0 0 10px;border:0">
+            <h3><i class="fas fa-comments"></i> Чат смены</h3>
+            <span class="head-meta"><span class="chat-dot"></span> онлайн</span>
+          </div>
+          <div class="w-chat-msgs" id="wChatMsgs"></div>
+          <div class="w-chat-row">
+            <input type="text" id="chatInput" placeholder="Сообщение…" maxlength="500"
+              onkeydown="if(event.key==='Enter')sendChatMsg()"
+              onfocus="document.querySelector('#chatTile .chat-dot')?.remove()">
+            <button type="button" class="w-chat-btn" onclick="sendChatMsg()" title="Отправить" aria-label="Отправить"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ разделы ══ -->
+      <div class="views">
+
+        <!-- ── ГРАФИК ── -->
+        <div id="viewSchedule" class="view">
+          <div class="month-nav">
+            <button type="button" onclick="changeMonth(-1)" aria-label="Предыдущий месяц"><i class="fas fa-chevron-left"></i></button>
+            <span class="month-label" id="monthLabel"></span>
+            <button type="button" onclick="changeMonth(1)" aria-label="Следующий месяц"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="today-btn" onclick="goToday()">Сегодня</button>
+          </div>
+
+          <div class="sch-toolbar">
+            <div class="view-switch" id="schViewSwitch" role="group" aria-label="Вид графика">
+              <button type="button" class="active" data-view="cal" onclick="setSchView('cal')" title="Календарь" aria-label="Календарь" aria-pressed="true"><i class="fas fa-calendar-alt"></i></button>
+              <button type="button" data-view="days" onclick="setSchView('days')" title="Списком" aria-label="Списком" aria-pressed="false"><i class="fas fa-list"></i></button>
+              <button type="button" data-view="table" onclick="setSchView('table')" title="Таблица" aria-label="Таблица" aria-pressed="false"><i class="fas fa-table"></i></button>
+            </div>
+            <div class="emp-filter" id="empFilter" role="group" aria-label="Сотрудники"></div>
+          </div>
+
+          <div class="chip-row" id="schChips"></div>
+
+          <div class="legend">
+            <span><span class="sq sq-full"></span> Полный</span>
+            <span><span class="sq sq-half"></span> 0.5</span>
+            <span><span class="sq sq-off"></span> Выходной</span>
+            <span class="muted" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px">
+              <i class="fas fa-hand-pointer"></i> клетка — смена, дата — все сотрудники
+            </span>
+          </div>
+
+          <div class="schedule-scroll">
+            <div id="scheduleContainer" class="loading">Загрузка…</div>
+          </div>
+
+          <div class="sch-tiles">
+            <div class="sch-tile" onclick="sendScheduleScreenshot(0, this)"><i class="fas fa-paper-plane"></i><span>Эта неделя в ТГ</span></div>
+            <div class="sch-tile" onclick="sendScheduleScreenshot(1, this)"><i class="fas fa-paper-plane"></i><span>След. неделя в ТГ</span></div>
+          </div>
+
+          <div class="mgmt hidden" id="adminSection">
+            <div class="mgmt-title"><i class="fas fa-users-cog"></i> Управление сотрудниками</div>
+            <div class="add-row">
+              <input type="text" id="newEmpName" placeholder="Имя сотрудника" autocomplete="off">
+              <button type="button" onclick="addEmployee()" aria-label="Добавить сотрудника"><i class="fas fa-plus"></i></button>
+            </div>
+            <div id="employeeList"></div>
+          </div>
+        </div>
+
+        <!-- ── ВЫРУЧКА ── -->
+        <div id="viewRevenue" class="view hidden">
+          <div class="month-nav">
+            <button type="button" onclick="shiftMonthView(-1)" aria-label="Предыдущий месяц"><i class="fas fa-chevron-left"></i></button>
+            <span class="month-label" id="revenueMonthLabel"></span>
+            <button type="button" onclick="shiftMonthView(1)" aria-label="Следующий месяц"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="today-btn" onclick="revenueToday()">Сегодня</button>
+          </div>
+          <div class="kpi-row" id="revKpis">
+            <div class="kpi kpi-lead">
+              <div class="kpi-label"><i class="fas fa-coins"></i> Выручка за месяц</div>
+              <div class="kpi-value" id="kpiRev">—</div>
+              <div class="kpi-hint" id="kpiRevHint">нет данных</div>
+            </div>
+            <div class="kpi k-info">
+              <div class="kpi-label"><i class="fas fa-calendar"></i> Заполнено дней</div>
+              <div class="kpi-value" id="kpiDays">—</div>
+              <div class="kpi-hint" id="kpiDaysHint"></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label"><i class="fas fa-chart"></i> Средний день</div>
+              <div class="kpi-value" id="kpiAvg">—</div>
+              <div class="kpi-hint">по заполненным</div>
+            </div>
+            <div class="kpi k-warn">
+              <div class="kpi-label"><i class="fas fa-trophy"></i> Лучший день</div>
+              <div class="kpi-value" id="kpiBest">—</div>
+              <div class="kpi-hint" id="kpiBestHint"></div>
+            </div>
+          </div>
+          <div id="revenueContainer" class="loading">Загрузка…</div>
+        </div>
+
+        <!-- ── ЗАКУП ── -->
+        <div id="viewPurchase" class="view hidden">
+          <div class="month-nav">
+            <button type="button" onclick="changePurchaseMonth(-1)" aria-label="Предыдущий месяц"><i class="fas fa-chevron-left"></i></button>
+            <span class="month-label" id="purchaseMonthLabel"></span>
+            <button type="button" onclick="changePurchaseMonth(1)" aria-label="Следующий месяц"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="today-btn" onclick="goTodayPurchase()">Сегодня</button>
+            <button type="button" class="today-btn accent" onclick="editPurchaseDay(getTodayStr())"><i class="fas fa-plus"></i> Закуп</button>
+          </div>
+          <div class="section-title"><i class="fas fa-shopping-cart"></i>Закуп по дням</div>
+          <div id="purchaseContainer" style="padding:6px 0">
+            <div class="rev-grid" id="purchaseGrid"></div>
+          </div>
+        </div>
+
+        <!-- ── ПРИХОД ── -->
+        <div id="viewArrivals" class="view hidden">
+          <div class="month-nav">
+            <button type="button" onclick="changeArrivalMonth(-1)" aria-label="Предыдущий месяц"><i class="fas fa-chevron-left"></i></button>
+            <span class="month-label" id="arrivalMonthLabel"></span>
+            <button type="button" onclick="changeArrivalMonth(1)" aria-label="Следующий месяц"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="today-btn" onclick="goTodayArrival()">Сегодня</button>
+            <button type="button" class="today-btn accent" onclick="editArrivalDay(getTodayStr())"><i class="fas fa-plus"></i> Приход</button>
+          </div>
+          <div class="section-title"><i class="fas fa-box"></i>Приход по дням</div>
+          <div id="arrivalContainer" style="padding:6px 0">
+            <div class="rev-grid" id="arrivalGrid"></div>
+          </div>
+        </div>
+
+        <!-- ── РЕВИЗИЯ ── -->
+        <div id="viewRevision" class="view hidden">
+          <div class="month-nav">
+            <button type="button" onclick="changeRevisionMonth(-1)" aria-label="Предыдущий месяц"><i class="fas fa-chevron-left"></i></button>
+            <span class="month-label" id="revisionMonthLabel"></span>
+            <button type="button" onclick="changeRevisionMonth(1)" aria-label="Следующий месяц"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="today-btn" onclick="goTodayRevision()">Сегодня</button>
+            <button type="button" class="today-btn accent" onclick="openRevisionModal(getTodayStr())"><i class="fas fa-plus"></i> Ревизия</button>
+          </div>
+          <div class="section-title"><i class="fas fa-clipboard-list"></i>Ревизии по дням</div>
+          <div id="revisionContainer" style="padding:6px 0">
+            <div class="rev-grid" id="revisionGrid"></div>
+          </div>
+        </div>
+
+      </div><!-- /views -->
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ навигация (мобильная) ══ -->
+<nav class="bottom-nav" role="tablist" aria-label="Навигация по разделам">
+  <button type="button" role="tab" aria-selected="true" id="bnSchedule" onclick="switchTab('schedule')"><i class="fas fa-table"></i>График</button>
+  <button type="button" role="tab" aria-selected="false" id="bnRevenue" onclick="switchTab('revenue')"><i class="fas fa-coins"></i>Выручка</button>
+  <button type="button" role="tab" aria-selected="false" id="bnPurchase" onclick="switchTab('purchase')"><i class="fas fa-shopping-cart"></i>Закуп</button>
+  <button type="button" role="tab" aria-selected="false" id="bnArrivals" onclick="switchTab('arrivals')"><i class="fas fa-box"></i>Приход</button>
+  <button type="button" role="tab" aria-selected="false" id="bnRevision" onclick="switchTab('revision')"><i class="fas fa-clipboard-list"></i>Ревизия</button>
+</nav>
+
+<!-- ══ legacy FAB (скрыт, нужен JS) ══ -->
+<div class="legacy-fab" aria-hidden="true">
+  <div class="fab-wrap" style="margin-left:0">
+    <button type="button" class="fab-btn" id="fabBtn" onclick="toggleFabMenu()"><i class="fas fa-bars"></i></button>
+    <span class="fab-label">меню</span>
+  </div>
+  <div class="fab-overlay hidden" id="fabOverlay" onclick="closeFabMenu()"></div>
+  <div class="fab-menu hidden" id="fabMenu" style="position:fixed;z-index:95">
+    <button type="button" onclick="switchTab('schedule');closeFabMenu()" id="fabSchedule"><i class="fas fa-table"></i> График</button>
+    <button type="button" onclick="switchTab('revenue');closeFabMenu()" id="fabRevenue"><i class="fas fa-coins"></i> Выручка</button>
+    <button type="button" onclick="switchTab('purchase');closeFabMenu()" id="fabPurchase"><i class="fas fa-shopping-cart"></i> Закуп</button>
+    <button type="button" onclick="switchTab('arrivals');closeFabMenu()" id="fabArrivals"><i class="fas fa-box"></i> Приход</button>
+    <button type="button" onclick="switchTab('revision');closeFabMenu()" id="fabRevision"><i class="fas fa-clipboard-list"></i> Ревизия</button>
+  </div>
+</div>
+
+<!-- ══ модальные окна ══ -->
+<div id="revModal" class="modal-overlay hidden" onclick="closeRevModal(event)" role="dialog" aria-modal="true" aria-label="Выручка">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3><i class="fas fa-money-bill-wave"></i> <span id="revModalTitle">Выручка</span></h3>
+    <p>Сколько заработала точка за этот день?</p>
+    <input type="number" id="revAmount" step="0.01" min="0" placeholder="Сумма" inputmode="decimal">
+    <div class="modal-btns">
+      <button type="button" class="btn-save" onclick="saveRevenue()"><i class="fas fa-check"></i> Сохранить</button>
+      <button type="button" class="btn-cancel" onclick="closeRevModal()">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="purchaseModal" class="purchase-modal hidden" onclick="event.target===this&&closePurchase()" role="dialog" aria-modal="true" aria-label="Закуп">
+  <div class="pm-box">
+    <h3><i class="fas fa-shopping-cart"></i> Закуп на сегодня</h3>
+    <button type="button" class="pm-btn-cancel" onclick="closePurchase()" aria-label="Закрыть"><i class="fas fa-times"></i></button>
+    <div class="pm-status" id="pmStatus"><span class="dot"></span> Нажмите микрофон или введите текст</div>
+    <textarea id="pmText" placeholder="Одна строка = одна позиция&#10;Пример:&#10;Берн 100 штук&#10;Лимон 3кг"></textarea>
+    <div class="pm-hint">Введите список или нажмите «Голос» / «Разобрать»</div>
+    <div class="pm-btns">
+      <button type="button" class="pm-btn-save" onclick="savePurchase()"><i class="fas fa-check"></i> Сохранить</button>
+      <button type="button" class="pm-action" id="pmVkBtn" onclick="sendToVK()"><i class="fab fa-vk"></i> В ВК</button>
+      <button type="button" class="pm-action" id="pmRecBtn" onclick="startRecognition()"><i class="fas fa-microphone"></i> Голос</button>
+      <button type="button" class="pm-action" id="pmParseBtn" onclick="parseTyped()"><i class="fas fa-magic"></i> Разобрать</button>
+      <button type="button" class="pm-clear" onclick="clearPurchase()"><i class="fas fa-trash"></i> Очистить</button>
+    </div>
+    <div class="am-send-overlay hidden" id="pmSendOverlay"><div class="am-spinner"></div><div class="am-send-text">Отправка…</div></div>
+  </div>
+</div>
+
+<div id="arrivalModal" class="purchase-modal hidden" onclick="event.target===this&&closeArrival()" role="dialog" aria-modal="true" aria-label="Приход">
+  <div class="pm-box">
+    <h3><i class="fas fa-box"></i> Приход на сегодня</h3>
+    <button type="button" class="pm-btn-cancel" onclick="closeArrival()" aria-label="Закрыть"><i class="fas fa-times"></i></button>
+    <div class="pm-status" id="amStatus"><span class="dot"></span> Введите список или нажмите «Голос»</div>
+    <textarea id="amText" placeholder="Одна строка = одна позиция&#10;Пример:&#10;Берн 100 штук&#10;Лимон 3кг"></textarea>
+    <div class="am-photos" id="amPhotos"></div>
+    <div class="pm-btns">
+      <button type="button" class="pm-btn-save" onclick="saveArrival()"><i class="fas fa-check"></i> Сохранить</button>
+      <button type="button" class="pm-action" id="amRecBtn" onclick="startArrivalRecognition()"><i class="fas fa-microphone"></i> Голос</button>
+      <button type="button" class="pm-action" id="amParseBtn" onclick="parseArrivalTyped()"><i class="fas fa-magic"></i> Разобрать</button>
+      <button type="button" class="pm-action" onclick="openArrivalCamera()"><i class="fas fa-camera"></i> Фото</button>
+      <button type="button" class="pm-action" id="amVkBtn" onclick="sendArrivalToVK()"><i class="fab fa-vk"></i> В ВК</button>
+      <button type="button" class="pm-clear" onclick="clearArrival()"><i class="fas fa-trash"></i> Очистить</button>
+    </div>
+    <input type="file" id="amCamera" accept="image/*" style="display:none" onchange="uploadArrivalPhoto(event)">
+    <div class="am-send-overlay hidden" id="amSendOverlay"><div class="am-spinner"></div><div class="am-send-text">Отправка…</div></div>
+  </div>
+</div>
+
+<div id="revisionModal" class="purchase-modal hidden" onclick="event.target===this&&closeRevision()" role="dialog" aria-modal="true" aria-label="Ревизия">
+  <div class="pm-box">
+    <h3><i class="fas fa-clipboard-list"></i> Ревизия на сегодня</h3>
+    <button type="button" class="pm-btn-cancel" onclick="closeRevision()" aria-label="Закрыть"><i class="fas fa-times"></i></button>
+    <div class="pm-status" id="rvStatus"><span class="dot"></span> Нажмите микрофон или введите текст</div>
+    <textarea id="rvText" placeholder="Озвучьте список позиций&#10;Пример:&#10;Берн колбаса 100 штук&#10;Лимонад 3 упаковки&#10;Хлеб белый 5 штук"></textarea>
+    <div class="pm-hint">ИИ разберёт и структурирует список для печати</div>
+    <div class="pm-btns">
+      <button type="button" class="pm-btn-save" onclick="saveRevision()"><i class="fas fa-check"></i> Сохранить</button>
+      <button type="button" class="pm-action" id="rvRecBtn" onclick="startRevisionRecognition()"><i class="fas fa-microphone"></i> Голос</button>
+      <button type="button" class="pm-action" id="rvParseBtn" onclick="parseRevisionAI()"><i class="fas fa-magic"></i> Разобрать ИИ</button>
+      <button type="button" class="pm-action" onclick="printRevision()"><i class="fas fa-print"></i> Печать</button>
+      <button type="button" class="pm-clear" onclick="clearRevision()"><i class="fas fa-trash"></i> Очистить</button>
+    </div>
+    <div class="am-send-overlay hidden" id="rvSendOverlay"><div class="am-spinner"></div><div class="am-send-text">ИИ обрабатывает…</div></div>
+    <div id="rvTableWrap" class="rv-table-wrap hidden">
+      <table class="rv-table" id="rvTable">
+        <thead><tr><th>№</th><th>Наименование</th><th>Кол-во / Вес</th><th></th></tr></thead>
+        <tbody id="rvTableBody"></tbody>
+      </table>
+      <button type="button" class="rv-add-row" onclick="rvAddRow()"><i class="fas fa-plus"></i> Добавить строку</button>
+    </div>
+  </div>
+</div>
+
+<div id="pwModal" class="purchase-modal hidden" onclick="event.target===this&&closePwModal()" role="dialog" aria-modal="true" aria-label="Смена пароля">
+  <div class="pm-box">
+    <h3><i class="fas fa-key"></i> Сменить пароль</h3>
+    <button type="button" class="pm-btn-cancel" onclick="closePwModal()" aria-label="Закрыть"><i class="fas fa-times"></i></button>
+    <div class="field" style="margin-bottom:10px">
+      <label for="pwOld">Старый пароль</label>
+      <input type="password" id="pwOld" placeholder="••••••" class="modal-input" autocomplete="current-password">
+    </div>
+    <div class="field">
+      <label for="pwNew">Новый пароль</label>
+      <input type="password" id="pwNew" placeholder="минимум 3 символа" class="modal-input" autocomplete="new-password">
+    </div>
+    <div class="pm-btns" style="margin-top:14px">
+      <button type="button" class="pm-btn-save" onclick="changePassword()"><i class="fas fa-check"></i> Сменить</button>
+    </div>
+    <div class="error-msg hidden" id="pwError"></div>
+  </div>
+</div>
+
+<div id="daySheet" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+  <div class="modal"></div>
+</div>

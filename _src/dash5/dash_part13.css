@@ -1,0 +1,125 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 13: устойчивость при 30+ сотрудниках
+   и типографика.
+
+   Владелец: «проверь вёрстку элементов, всё должно работать при 30
+   сотрудниках и больше, ничего не должно вылезать; вот что будет,
+   если 10 сотрудников на смене — как будет выглядеть чат, график».
+
+   Замер детектором переполнения (до правок, 14 человек на смене):
+     .side-col 332 > 312, .weather 331 > 310, .w-top 317 > 282,
+     .w-left 106 > 19 (левая часть погоды схлопнулась в 0),
+     .kpi 224 > 195 (содержимое плитки шире плитки),
+     .month-label 113 > 91.
+   Причина у всех — длинный ряд имён «на смене» и длинные подписи,
+   которые flex отдаёт правому блоку, оставляя левому 0 px.
+
+   Правило правок: у каждого гибкого блока min-width:0 (иначе flex не
+   даёт ему сжиматься), у имён и подписей — перенос или многоточие,
+   у чисел — табличные цифры (цифры не «прыгают» при обновлении).
+   ============================================================ */
+
+/* ---------- 1. Погода: левая часть не схлопывается, имена не раздувают блок ---------- */
+.w-top{gap:10px}
+.w-left{flex:1 1 auto;min-width:0}
+.w-left > div{min-width:0}
+.w-temp{white-space:nowrap;font-size:22px;font-weight:700;letter-spacing:-.03em}
+.w-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-right{flex:0 1 auto;min-width:0;max-width:54%}
+.w-date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-workers{
+  display:flex;justify-content:flex-end;flex-wrap:nowrap;
+  overflow:hidden;min-width:0;max-width:100%;
+}
+#wWorkers > span{flex:0 0 auto}
+.ww-more{
+  flex:0 0 auto;margin-left:2px;padding:1px 7px;border-radius:var(--radius-full);
+  background:var(--surface-3);border:1px solid var(--border);
+  font-size:11px;font-weight:700;color:var(--text-2);cursor:default;
+}
+
+/* ---------- 2. Плитки KPI: содержимое не выходит за плитку ---------- */
+.kpi{min-width:0}
+.kpi-label,.kpi-hint{min-width:0;overflow-wrap:anywhere}
+.kpi-value{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 3. Боковая колонка и виджеты ---------- */
+.side-col{min-width:0}
+.side-col > *{min-width:0;max-width:100%}
+.month-nav{min-width:0}
+.month-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-head h3{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.section-title{min-width:0}
+
+/* ---------- 4. Длинные имена (30+ сотрудников, «Николай Александрович») ---------- */
+.emp-header,.emp-chip,.chip,.badge,.u-name,.brand-name,.dsheet-name,
+.w-cn,.w-ct,.rd-name,.pd-count,.em-name,.cs-title{min-width:0}
+.w-cn{overflow-wrap:anywhere}
+.w-ct,.w-cm .w-ct{overflow-wrap:anywhere;word-break:break-word}
+.emp-header{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp-chip .chip-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.dsheet-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-name,.brand-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* аватары «кто на смене»: переносятся, лишние не растягивают карточку */
+.rd-avatars,.cs-avas,.w-cm-avas{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-width:0}
+.cs-avas{justify-content:flex-start;overflow:hidden}
+.cal-sum{display:flex;gap:8px;align-items:center;min-width:0}
+.cal-sum .cs-title{flex:0 1 auto;min-width:0}
+.cal-sum .cs-avas{flex:0 0 auto}
+
+/* ---------- 5. Типографика: иерархия, табличные цифры, трекинг ---------- */
+/* данные не «прыгают» при обновлении: цифры одной ширины */
+.kpi-value,.w-temp,.rd-amt,.rd-amt-full,.num-tab,.mono,.month-label,.cal-cell,
+.wh-t,.em-stat,.pd-count,table.schedule td,table.schedule th,
+.sc-salary-label,.w-cn,.ww-initial{font-variant-numeric:tabular-nums}
+
+.page-title{font-size:19px;font-weight:600;letter-spacing:-.022em;line-height:1.2}
+.page-sub{font-size:12px;letter-spacing:.005em}
+.kpi-value{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.kpi-label{font-size:12px;letter-spacing:.005em}
+.kpi-hint{font-size:12px}
+.card-head h3{font-size:15px;font-weight:600;letter-spacing:-.012em}
+.section-title{font-size:11px;font-weight:700;letter-spacing:.12em}
+.brand-name{letter-spacing:.16em}
+.brand-sub{letter-spacing:.01em}
+table.schedule thead th{
+  font-size:11px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--text-3);
+}
+table.schedule td.date-name{font-weight:600}
+.w-date{font-size:12px;color:var(--text-2)}
+.w-chat-msgs .w-ct{line-height:1.42}
+.modal h3,.pm-box h3{letter-spacing:-.014em}
+.btn,.btn-save,.btn-cancel,.pm-action,.pm-btn-save{letter-spacing:.005em}
+.badge,.chip{letter-spacing:.005em}
+
+/* ---------- 6. Мобильный: те же правила, но плотнее ---------- */
+@media (max-width:900px){
+  .page-title{font-size:18px}
+  .kpi-value{font-size:21px}
+  .w-right{max-width:46%}
+  .emp-chip .chip-name{max-width:84px}
+  .w-chat-msgs{max-height:168px}
+}
+@media (max-width:420px){
+  .w-right{max-width:42%}
+  .kpi-value{font-size:20px}
+}
+
+/* ---------- 6б. Месяц в закупе/приходе на телефоне ----------
+   Замер: .month-label нужен 117px, давали 91 → «Сентябр…». Кнопки компактнее,
+   подпись целиком. На 390px: 36+36+62+72+117+отступы = 355 < 366 ✓ */
+@media (max-width:480px){
+  .month-nav{gap:6px}
+  .month-nav button{padding:0 10px}
+  .month-nav .today-btn{padding:0 11px;font-size:12px;min-height:36px}
+  .month-label{font-size:13px;letter-spacing:-.01em}
+}
+
+/* ---------- 7. Таблица при 30 сотрудниках: ничего не «съезжает» ---------- */
+.table-wrap,table.schedule{max-width:100%}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+table.schedule td.emp-cell,table.schedule td.date-name{white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){ #wWorkers > span{transition:none!important} }

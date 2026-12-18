@@ -1,0 +1,230 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 8: график под много сотрудников
+   - фильтр сотрудников (колонки таблицы)
+   - переключатель «Таблица / По дням»
+   - мобильный вид «по дням» + шторка дня
+   ============================================================ */
+
+/* ---------- переключатель вида + фильтр ---------- */
+
+.sch-toolbar{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+
+.view-switch{
+  display:inline-flex;gap:3px;padding:3px;flex:0 0 auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
+}
+.view-switch button{
+  width:38px;height:34px;border-radius:var(--radius-sm);display:grid;place-items:center;
+  color:var(--text-3);transition:background .18s,color .18s;
+}
+.view-switch button:hover{color:var(--text-2);background:var(--surface-2)}
+.view-switch button.active{background:var(--accent-soft-2);color:var(--accent)}
+.view-switch .ic{width:19px;height:19px}
+
+.emp-filter{
+  display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;min-width:0;
+  padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.emp-filter::-webkit-scrollbar{display:none}
+.emp-chip{
+  display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+  min-height:40px;padding:4px 12px 4px 5px;border-radius:var(--radius-full);
+  background:var(--surface);border:1px solid var(--border);color:var(--text-2);
+  font-size:13px;font-weight:600;white-space:nowrap;
+  transition:border-color .18s,background .18s,color .18s,transform .12s;
+}
+.emp-chip:active{transform:scale(.97)}
+.emp-chip .ava-sm{
+  width:28px;height:28px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--surface-3);color:var(--text-2);font-size:12px;font-weight:700;overflow:hidden;
+}
+.emp-chip .ava-sm img{width:100%;height:100%;object-fit:cover}
+.emp-chip.active{border-color:var(--accent-line);background:var(--accent-soft);color:var(--text)}
+.emp-chip.active .ava-sm{box-shadow:0 0 0 2px var(--accent-line)}
+.emp-chip-all{padding-left:12px}
+.emp-chip-all.active{background:var(--accent-soft-2)}
+
+/* на узких экранах — только аватары (имя в title) */
+@media (max-width:520px){
+  .emp-chip{padding:4px;min-height:44px}
+  .emp-chip .chip-name{display:none}
+  .emp-chip-all{padding:4px 11px}
+  .emp-chip-all .chip-name{display:inline}
+}
+
+/* ---------- вид «по дням» ---------- */
+
+.day-list{display:flex;flex-direction:column;gap:6px}
+.day-row{
+  display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
+  cursor:pointer;transition:background .16s,border-color .16s,transform .12s;
+}
+.day-row:active{transform:scale(.995)}
+.day-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.day-row.is-weekend{background:color-mix(in srgb,var(--surface) 88%,#ffffff 12%)}
+.day-row.is-holiday{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.07)}
+.day-row.is-today{border-color:var(--accent-line);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+
+.dr-date{display:flex;flex-direction:column;flex:0 0 62px;line-height:1.15}
+.dr-date b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.dr-date span{font-size:11px;color:var(--text-3);text-transform:lowercase}
+.day-row.is-today .dr-date b{color:var(--accent)}
+.day-row.is-holiday .dr-date span{color:var(--warning)}
+
+.dr-badges{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;flex-wrap:wrap}
+.dr-badge{
+  width:28px;height:28px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  font-size:12px;font-weight:700;line-height:1;position:relative;overflow:hidden;
+  background:var(--surface-3);color:var(--text-3);border:1px solid var(--border);
+}
+.dr-badge img{width:100%;height:100%;object-fit:cover}
+.dr-badge.b-full{background:var(--accent-soft-2);color:var(--accent);border-color:var(--accent-line)}
+.dr-badge.b-half{
+  background:rgba(251,191,36,.18);color:var(--warning);border-color:rgba(251,191,36,.36);
+  background-image:linear-gradient(135deg,rgba(251,191,36,.18) 50%,transparent 50%);
+}
+.dr-badge.b-sick{background:rgba(96,165,250,.16);color:var(--info);border-color:rgba(96,165,250,.32)}
+.dr-badge.b-vac{background:rgba(167,139,250,.16);color:var(--violet);border-color:rgba(167,139,250,.32)}
+.dr-badge.b-empty{opacity:.45;border-style:dashed}
+
+.dr-more{
+  flex:0 0 auto;font-size:12px;font-weight:700;color:var(--text-3);
+  padding:0 4px;font-variant-numeric:tabular-nums;
+}
+.dr-count{
+  flex:0 0 auto;font-size:12px;font-weight:700;color:var(--text-3);
+  font-variant-numeric:tabular-nums;padding-left:4px;
+}
+.dr-empty{font-size:12px;color:var(--text-3);font-style:italic}
+
+/* ---------- шторка дня ---------- */
+
+.dsheet-list{display:flex;flex-direction:column;gap:6px;margin:4px 0 2px}
+.dsheet-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);
+}
+.dsheet-ava{
+  width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--surface-3);color:var(--text-2);font-size:13px;font-weight:700;overflow:hidden;
+}
+.dsheet-ava img{width:100%;height:100%;object-fit:cover}
+.dsheet-meta{flex:1 1 auto;min-width:0}
+.dsheet-name{
+  font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dsheet-sub{font-size:11px;color:var(--text-3)}
+.dsheet-sub.warn{color:var(--warning)}
+.dsheet-sub.info{color:var(--info)}
+.dsheet-sub.vac{color:var(--violet)}
+
+.seg{display:inline-flex;gap:2px;padding:3px;flex:0 0 auto;background:var(--surface-3);border-radius:var(--radius-sm)}
+.seg button{
+  min-width:42px;height:36px;padding:0 10px;border-radius:8px;
+  font-size:12px;font-weight:700;color:var(--text-3);
+  display:grid;place-items:center;transition:background .16s,color .16s,transform .1s;
+}
+.seg button:active{transform:scale(.95)}
+.seg button.on-full{background:var(--accent);color:var(--accent-ink)}
+.seg button.on-half{background:var(--warning);color:#3a2a03}
+.seg button.on-off{background:var(--surface-hi);color:var(--text-2)}
+.seg button .ic{width:15px;height:15px}
+.dsheet-row.is-off{opacity:.62}
+.dsheet-foot{display:flex;gap:10px;margin-top:14px}
+.dsheet-foot button{flex:1}
+.dsheet-stat{
+  display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3);margin-bottom:2px;
+}
+.dsheet-stat b{color:var(--text-2)}
+.dsheet-legend{
+  display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text-3);margin:12px 0 0;
+}
+.dsheet-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+
+/* ---------- мобильные мелочи ---------- */
+
+/* профиль (попап) на телефоне — как шторка снизу: так привычнее пальцу */
+@media (max-width:700px){
+  #userMenu.popover{
+    position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;max-width:none;
+    border-radius:var(--radius-xl) var(--radius-xl) 0 0;
+    padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -18px 50px -12px rgba(0,0,0,.6);
+    animation:sheetUp .26s cubic-bezier(.22,1,.36,1);
+  }
+  #userMenu.popover::before{
+    content:'';display:block;width:38px;height:4px;border-radius:99px;
+    background:var(--border-2);margin:2px auto 10px;
+  }
+  #userMenu .pop-item{min-height:48px}
+  #userMenu .pop-item .ic{width:20px;height:20px}
+
+  .sch-toolbar{flex-wrap:wrap}
+  .emp-filter{order:2;width:100%;flex:1 1 100%}
+  .view-switch{order:1}
+  .day-row{padding:8px 10px}
+  .dr-badges{gap:3px}
+  .dr-badge{width:26px;height:26px;font-size:11px}
+  .dsheet-row{align-items:flex-start;flex-wrap:wrap}
+  .dsheet-meta{flex:1 1 calc(100% - 46px)}
+  .seg{flex:1 1 100%;margin-top:2px}
+  .seg button{flex:1;min-height:44px}
+}
+
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+@media (prefers-reduced-motion:reduce){
+  #userMenu.popover{animation:none}
+}
+
+/* ---------- единая точка настроек аккаунта в сайдбаре ---------- */
+.side-account{
+  display:flex;align-items:center;gap:9px;width:100%;min-height:var(--tap);
+  padding:0 12px;margin-top:8px;border-radius:var(--radius-md);
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);
+  font-size:13px;font-weight:600;transition:background .18s,color .18s,border-color .18s;
+}
+.side-account:hover{background:var(--surface-3);color:var(--text);border-color:var(--border-2)}
+.side-account .ic{color:var(--text-3)}
+
+/* в мобильной шторке профиля подпись аккаунта */
+#userMenu .pop-account-label{
+  font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--text-3);padding:10px 12px 4px;
+}
+
+/* градиент справа, когда чипы не помещаются — видно, что можно листать */
+.emp-filter.is-scrollable{
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 26px),transparent 100%);
+}
+
+/* ряд аватаров в карточке дня (заменил инлайновые 18px из v4) */
+.rd-w{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:700;flex:0 0 auto;
+}
+@media (max-width:700px){ .rd-w{width:19px;height:19px;font-size:10px} }
+
+/* ── шторка дня при большом числе сотрудников: список скроллится внутри,
+      заголовок и кнопки остаются на месте (раньше панель росла выше экрана) ── */
+#daySheet .modal{
+  display:flex;flex-direction:column;
+  max-height:min(92dvh,860px);max-height:min(92vh,860px);
+}
+#daySheet .modal > h3,
+#daySheet .dsheet-stat,
+#daySheet .dsheet-legend,
+#daySheet .dsheet-foot{flex:0 0 auto}
+#daySheet .dsheet-list{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding-right:2px;margin-right:-2px;
+}
+@media (max-width:900px){
+  /* шторка дня — по центру экрана, а не листом снизу (просьба владельца:
+     «даже в мобильной версии все всплывающие окна внизу») */
+  #daySheet{align-items:center;padding:10px}
+  #daySheet .modal{max-height:90dvh;border-radius:var(--radius-lg)}
+}

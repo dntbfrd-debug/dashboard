@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>SNBLD Resvap — макросы для Perfect World</title>
+    <meta name="description" content="SNBLD Resvap — макросы для автоматизации действий в Perfect World: ключ подписки, тарифы от 30 дней, оплата СБП и криптой, поддержка в Telegram.">
+    <meta property="og:title" content="SNBLD Resvap — макросы для Perfect World">
+    <meta property="og:description" content="Ключ подписки, тарифы от 30 дней, оплата СБП и криптой, поддержка в Telegram.">
+    <meta property="og:url" content="https://snbld.ru/webapp">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --accent: #fd79a8;
+            --accent-glow: rgba(253, 121, 168, 0.15);
+            --bg-top: rgba(25, 25, 25, 0.98);
+            --bg-mid: rgba(28, 28, 28, 0.98);
+            --bg-bottom: rgba(20, 20, 20, 0.98);
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: #c2c2c2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { font-size: 16px; }
+        /* Video background - fixed behind content */
+        .bg-video {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -2;
+        }
+        body {
+            position: relative;
+            min-height: 100vh;
+            min-height: 100dvh;
+            min-height: var(--tg-viewport-height, 100vh);
+            background: transparent;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-primary);
+            padding: 12px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .container { max-width: 480px; margin: 0 auto; overflow-y: auto; }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: 1px solid var(--card-border);
+            transition: all 0.2s ease;
+        }
+        .card:hover { border-color: var(--accent); }
+
+        .card h2 { font-size: 1rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .card h2 i { color: var(--accent); }
+
+        .key-display {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: var(--input-bg);
+            padding: 10px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-size: 0.85rem;
+            margin: 6px 0;
+            border: 1px solid var(--card-border);
+            text-align: center;
+        }
+
+        .menu-btn {
+            position: relative;
+            background: rgba(28, 28, 28, 0.63);
+            border: 1px solid rgba(69, 69, 69, 0.44);
+            border-radius: 8px;
+            color: #c2c2c2;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            width: 100%;
+            margin-top: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+        .menu-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.18) 35%, rgba(0,0,0,0.05) 70%, transparent 100%);
+            pointer-events: none;
+        }
+        .menu-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: calc(100% + 40px);
+            height: calc(100% + 40px);
+            border-radius: 28px;
+            background: var(--accent);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            filter: blur(20px);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .menu-btn:hover {
+            color: #fff;
+            border-color: var(--accent);
+            background: rgba(38, 38, 38, 0.63);
+            box-shadow: 0 0 18px rgba(253, 121, 168, 0.95), 0 0 40px rgba(253, 121, 168, 0.6);
+        }
+        .menu-btn:hover::after {
+            opacity: 0;
+        }
+        .menu-btn:active { transform: scale(0.98); }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 10px;
+            border-radius: 6px;
+            display: block;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            border: 1px solid var(--card-border);
+            text-align: center;
+        }
+
+        .success-badge { background: rgba(76,175,80,0.15); border-color: rgba(76,175,80,0.4); color: #6dd56d; }
+        .error-badge { background: rgba(244,67,54,0.15); border-color: rgba(244,67,54,0.4); color: #ff6b6b; }
+
+        .hidden { display: none; }
+
+        /* Skeleton animation for loading state */
+        @keyframes skeleton-pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        .skeleton {
+            animation: skeleton-pulse 1.5s ease-in-out infinite;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            color: transparent !important;
+            user-select: none;
+            pointer-events: none;
+        }
+        .skeleton::before,
+        .skeleton::after,
+        .skeleton * { visibility: hidden; }
+</style>
+</head>
+<body>
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="/api/video/background" type="video/webm">
+    </video>
+    <div class="overlay"></div>
+    <div class="container">
+        <!-- ГЛАВНАЯ -->
+        <div id="homePage">
+            <div class="card">
+                <h2><i class="fas fa-key"></i> Мой ключ</h2>
+                <div class="key-display" id="keyDisplay">Загрузка...</div>
+                <button class="menu-btn" id="copyBtn"><i class="fas fa-copy"></i> Копировать</button>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-star"></i> Подписка</h2>
+                <div class="status-badge" id="status">Проверка...</div>
+                <div class="status-badge hidden" id="timeleft"></div>
+                <button class="menu-btn hidden" id="buyBtn"><i class="fas fa-shopping-cart"></i> Купить подписку</button>
+            </div>
+
+            <div class="card hidden" id="downloadCard">
+                <h2><i class="fas fa-download"></i> Скачать</h2>
+                <button class="menu-btn" id="downloadNowBtn"><i class="fas fa-download"></i> Скачать программу</button>
+            </div>
+
+            <div class="card" style="border-color:var(--accent);box-shadow:0 0 15px rgba(253,121,168,0.1);">
+                <h2><i class="fas fa-file-contract"></i> ПРАВИЛА</h2>
+                <button class="menu-btn" id="termsBtn"><i class="fas fa-scroll"></i> Пользовательское соглашение</button>
+                <button class="menu-btn" id="privacyBtn"><i class="fas fa-user-shield"></i> Политика конфиденциальности</button>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-link"></i> ССЫЛКИ</h2>
+                <button class="menu-btn" id="groupBtn"><i class="fas fa-users"></i> Группа</button>
+                <button class="menu-btn" id="supportBtn"><i class="fas fa-headset"></i> Поддержка</button>
+            </div>
+        </div>
+
+        <!-- ОПЛАТА -->
+        <div id="paymentPage" class="hidden">
+            <div class="card">
+                <h2><i class="fas fa-credit-card"></i> Оплата</h2>
+                <button class="menu-btn back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> Назад</button>
+                <p style="font-size:0.9rem;color:var(--text-secondary);margin:12px 0 8px;">Способ оплаты:</p>
+                <div class="tariff-grid">
+                    <button class="menu-btn tariff-btn active" data-method="2" onclick="setPaymentMethod(this, 2)"><span>₽ СБП<br><small>быстро</small></span></button>
+                    <button class="menu-btn tariff-btn" data-method="13" onclick="setPaymentMethod(this, 13)"><span>₿ Крипта<br><small>анонимно</small></span></button>
+                </div>
+                <p style="font-size:0.9rem;color:var(--text-secondary);margin:12px 0 8px;">Выберите тариф:</p>
+                 <div class="tariff-grid">
+                     <button class="menu-btn tariff-btn" data-amount="700" data-type="30d" id="w-price-30d"><span>30 дней<br>700₽</span></button>
+                     <button class="menu-btn tariff-btn" data-amount="3700" data-type="180d" id="w-price-180d"><span>180 дней<br>3700₽</span></button>
+                     <button class="menu-btn tariff-btn" data-amount="7700" data-type="365d" id="w-price-365d"><span>365 дней<br>7700₽</span></button>
+                     <button class="menu-btn tariff-btn" data-amount="10000" data-type="permanent" id="w-price-permanent" style="grid-column:span 2;"><span>Навсегда 10000₽</span></button>
+                 </div>
+                <div class="status-badge hidden" id="paymentStatus"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const tg = window.Telegram.WebApp;
+    let savedKey = localStorage.getItem('snbld_key') || null;
+    let telegramId = null;
+    let selectedPaymentMethod = 2; // 2=СБП, 13=Крипто
+    try { telegramId = tg.initDataUnsafe?.user?.id; } catch(e) {}
+    let expireTime = null;
+
+     function setPaymentMethod(btn, method) {
+         selectedPaymentMethod = method;
+         
+         // Принудительно убираем класс со всех
+         document.querySelectorAll('#paymentPage .tariff-btn[data-method]').forEach(function(b) {
+             b.classList.remove('active');
+             b.style.borderColor = '';
+             b.style.color = '';
+         });
+         
+         // Принудительно добавляем активный класс и стили
+         btn.classList.add('active');
+         btn.style.borderColor = 'var(--accent)';
+         btn.style.color = '#fff';
+         
+         // Обновляем цены в зависимости от метода оплаты
+         if (method === 13) {
+             // Крипта - USDT
+             document.getElementById('w-price-30d').innerHTML = '<span>30 дней<br>~8 USDT</span>';
+             document.getElementById('w-price-180d').innerHTML = '<span>180 дней<br>~40 USDT</span>';
+             document.getElementById('w-price-365d').innerHTML = '<span>365 дней<br>~85 USDT</span>';
+             document.getElementById('w-price-permanent').innerHTML = '<span>Навсегда ~110 USDT</span>';
+         } else {
+             // СБП - Рубли
+             document.getElementById('w-price-30d').innerHTML = '<span>30 дней<br>700₽</span>';
+             document.getElementById('w-price-180d').innerHTML = '<span>180 дней<br>3700₽</span>';
+             document.getElementById('w-price-365d').innerHTML = '<span>365 дней<br>7700₽</span>';
+             document.getElementById('w-price-permanent').innerHTML = '<span>Навсегда 10000₽</span>';
+         }
+     }
+
+    function showPage(page) {
+        document.getElementById('homePage').classList.add('hidden');
+        document.getElementById('paymentPage').classList.add('hidden');
+        if (page === 'home') document.getElementById('homePage').classList.remove('hidden');
+        else if (page === 'payment') document.getElementById('paymentPage').classList.remove('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        tg.expand();
+        try { tg.setHeaderColor && tg.setHeaderColor('#1a1a1a'); } catch(e) {}
+        try { tg.setBackgroundColor && tg.setBackgroundColor('#121212'); } catch(e) {}
+    });
+
+    function displayKey() {
+        const el = document.getElementById('keyDisplay');
+        el.classList.add('skeleton');
+        if (savedKey) {
+            el.innerText = savedKey;
+            el.classList.remove('skeleton');
+            document.getElementById('downloadCard').classList.remove('hidden');
+            document.getElementById('buyBtn').classList.add('hidden');
+        } else {
+            el.innerText = 'Нет ключа';
+            el.classList.remove('skeleton');
+            document.getElementById('downloadCard').classList.add('hidden');
+            document.getElementById('buyBtn').classList.remove('hidden');
+        }
+    }
+
+    function formatTimeLeft(expiresAt) {
+        const left = new Date(expiresAt) - new Date();
+        if (left <= 0) return '0 дней';
+        const days = Math.floor(left / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((left % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        if (days > 0) return `${days} дн ${hours} ч`;
+        const mins = Math.floor((left % (1000 * 60 * 60)) / (1000 * 60));
+        return `${hours} ч ${mins} мин`;
+    }
+
+    function updateStatus() {
+        if (!savedKey) {
+            document.getElementById('status').innerText = '❌ Нет подписки';
+            document.getElementById('status').className = 'status-badge error-badge';
+            document.getElementById('timeleft').classList.add('hidden');
+            return;
+        }
+        fetch('/api/check_key', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({key: savedKey})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.valid) {
+                document.getElementById('status').innerText = '✅ Активна';
+                document.getElementById('status').className = 'status-badge success-badge';
+                if (data.expires_at) {
+                    expireTime = data.expires_at;
+                    document.getElementById('timeleft').innerText = 'Осталось: ' + formatTimeLeft(data.expires_at);
+                    document.getElementById('timeleft').className = 'status-badge';
+                    document.getElementById('timeleft').classList.remove('hidden');
+                } else {
+                    document.getElementById('timeleft').innerText = '∞ Бессрочно';
+                    document.getElementById('timeleft').className = 'status-badge success-badge';
+                    document.getElementById('timeleft').classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('status').innerText = '❌ Недействителен';
+                document.getElementById('status').className = 'status-badge error-badge';
+                localStorage.removeItem('snbld_key');
+                savedKey = null;
+                displayKey();
+            }
+        })
+        .catch(() => {
+            document.getElementById('status').innerText = '⚠️ Ошибка';
+            document.getElementById('status').className = 'status-badge';
+        });
+    }
+
+    var timeIntervalId = setInterval(() => {
+        if (expireTime) {
+            const tl = document.getElementById('timeleft');
+            if (!tl.classList.contains('hidden')) {
+                tl.innerText = 'Осталось: ' + formatTimeLeft(expireTime);
+            }
+        }
+    }, 60000);
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(savedKey);
+        document.getElementById('copyBtn').innerHTML = '✅ Скопировано!';
+        setTimeout(() => document.getElementById('copyBtn').innerHTML = '<i class="fas fa-copy"></i> Копировать', 1500);
+    });
+
+    document.getElementById('buyBtn').addEventListener('click', () => showPage('payment'));
+    document.getElementById('backBtn').addEventListener('click', () => showPage('home'));
+
+    document.getElementById('termsBtn').addEventListener('click', () => window.location.href = '/terms');
+    document.getElementById('privacyBtn').addEventListener('click', () => window.location.href = '/privacy');
+    document.getElementById('groupBtn').addEventListener('click', () => tg.openLink('https://t.me/snbldEP'));
+    document.getElementById('supportBtn').addEventListener('click', () => tg.openLink('https://t.me/rtmnklvch'));
+
+    document.getElementById('downloadNowBtn').addEventListener('click', () => { 
+        if (savedKey) window.location.href = '/download/' + savedKey; 
+    });
+
+    document.querySelectorAll('.tariff-btn[data-amount]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const el = document.getElementById('paymentStatus');
+            el.innerText = 'Создание платежа...';
+            el.className = 'status-badge';
+            el.classList.remove('hidden');
+            
+            if(!telegramId) {
+                el.innerText = 'Ошибка: нет telegram_id';
+                el.className = 'status-badge error-badge';
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/create_payment', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        telegram_id: telegramId,
+                        amount: parseInt(btn.dataset.amount),
+                        subscription_type: btn.dataset.type,
+                        payment_method: parseInt(selectedPaymentMethod)
+                    })
+                });
+                const data = await res.json();
+                if (data.success && data.payment_url) {
+                    el.innerText = 'Перенаправление...';
+                    el.className = 'status-badge success-badge';
+                    tg.openLink(data.payment_url);
+                } else {
+                    el.innerText = 'Ошибка: ' + (data.error||'Unknown');
+                    el.className = 'status-badge error-badge';
+                }
+            } catch(e) {
+                el.innerText = 'Ошибка соединения';
+                el.className = 'status-badge error-badge';
+            }
+        });
+    });
+
+    displayKey();
+    showPage('home');
+
+    // Очистка интервала при уходе со страницы
+    window.addEventListener('beforeunload', function() {
+        if (timeIntervalId) clearInterval(timeIntervalId);
+    });
+
+    if (!savedKey && telegramId) {
+        fetch('/api/get_key_by_telegram', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            // Сервер больше не верит telegram_id из запроса (так чужой ключ забирался одним POST) —
+            // нужна подписанная Telegram initData этого же пользователя.
+            body: JSON.stringify({telegram_id: telegramId, initData: tg.initData || ''})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.key) {
+                savedKey = data.key;
+                localStorage.setItem('snbld_key', savedKey);
+                displayKey();
+                updateStatus();
+            }
+        });
+    } else if (savedKey) {
+        updateStatus();
+    }
+    </script>
+</body>
+</html>

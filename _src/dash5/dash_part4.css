@@ -1,0 +1,75 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 4: мобильная полировка (узкие экраны)
+   ============================================================ */
+
+@media (max-width:600px){
+  .topbar{padding-left:12px;padding-right:12px;gap:8px}
+  .brand-mark{width:30px;height:30px;border-radius:9px}
+  .brand-mark .ic{width:18px;height:18px}
+  .page-sub{display:none}
+  .page-title{font-size:1rem}
+  .top-refresh{display:none}
+  .theme-switch button{width:27px;height:27px}
+  .theme-switch{padding:2px;gap:1px}
+  .theme-switch .ic{width:16px;height:16px}
+  .user-chip{padding:3px;gap:0}
+  .user-chip .u-name{display:none}
+  .user-chip>.ic{display:none}
+  .user-chip .avatar{width:32px;height:32px}
+  .content{padding:10px 12px 6px;gap:12px}
+  .card-head{padding:12px 13px}
+  .card-head h3{font-size:14px}
+  .month-nav{gap:6px;padding:6px}
+  .month-nav>button{width:36px;height:36px}
+  .month-nav .today-btn{padding:0 11px;font-size:13px}
+  .legend{gap:5px 10px;padding:9px 12px;font-size:12px}
+  .legend .muted{margin-left:0!important;flex-basis:100%}
+  .chip{font-size:12px;padding:6px 10px}
+  .kpi-value{font-size:20px}
+  .kpi{padding:11px 12px}
+  .sch-tiles{gap:8px}
+  .sch-tile{padding:0 10px;font-size:12px;min-height:48px;gap:7px;white-space:nowrap}
+  .sch-tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rev-grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px}
+  .rev-day{min-height:80px;padding:9px 4px 8px}
+  .pday{min-height:78px;padding:9px 4px 8px}
+  .rd-amount{font-size:13px}
+  .salary-total{padding:12px 14px;flex-wrap:wrap}
+  .salary-total .st-salary{font-size:1.25rem}
+  .table-wrap{max-height:none;border-radius:var(--radius-md)}
+  table.schedule thead th{font-size:11px;padding:9px 8px}
+  table.schedule td.date-col,table.schedule td.date-name{padding:8px 10px;font-size:12px}
+  table.schedule td.emp-cell{min-width:52px}
+  .shift-badge{width:24px;height:24px;border-radius:8px}
+  .pm-box,.modal{border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+  .pm-btns{gap:7px}
+  .pm-btn-save{min-width:100%}
+  .pm-action,.pm-clear{flex:1 1 auto;justify-content:center;padding:0 10px}
+  .w-chat-msgs{max-height:150px}
+  .side-col{display:flex;flex-direction:column}
+}
+
+/* очень узкие экраны (iPhone SE) */
+@media (max-width:380px){
+  .page-title{font-size:15px}
+  .theme-switch button{width:25px;height:25px}
+  .rev-grid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+  .legend{font-size:11px}
+}
+
+/* планшет: сетка разделов в две колонки не нужна, но KPI — да */
+@media (min-width:600px) and (max-width:1023px){
+  .content{padding:14px 16px 10px}
+  .kpi-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* улучшенная читаемость заголовков таблицы */
+table.schedule thead th{color:var(--text-2)}
+[data-theme="light"] table.schedule thead th{color:var(--text-2)}
+table.schedule thead th.emp-header{color:var(--text)}
+
+/* строка «сотрудников» не ломается */
+.chip b{white-space:nowrap}
+
+/* клавиатурный фокус на клетках графика */
+table.schedule td.emp-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}

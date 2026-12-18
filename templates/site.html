@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>SNBLD Resvap — макросы для Perfect World: подписка и ключ</title>
+    <meta name="description" content="SNBLD Resvap — макросы для автоматизации действий в Perfect World. Ключ подписки в личном кабинете, тарифы от 30 дней, оплата СБП и криптой, поддержка в Telegram.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SNBLD Resvap">
+    <meta property="og:title" content="SNBLD Resvap — макросы для Perfect World">
+    <meta property="og:description" content="Система макросов для автоматизации действий в Perfect World. Ключ подписки, тарифы от 30 дней, оплата СБП и криптой.">
+    <meta property="og:url" content="https://snbld.ru/site">
+    <meta property="og:locale" content="ru_RU">
+    <link rel="icon" type="image/png" href="/favicon-img">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --accent: #fd79a8;
+            --accent-glow: rgba(90, 90, 90, 0.25);
+            --bg-top: rgba(25, 25, 25, 0.98);
+            --bg-mid: rgba(28, 28, 28, 0.98);
+            --bg-bottom: rgba(20, 20, 20, 0.98);
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: #c2c2c2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { font-size: 18px; background: #0a0a0a; }
+        /* Video background - fixed behind content */
+        .bg-video {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -2;
+        }
+        body {
+            position: relative;
+            min-height: 100vh;
+            background: transparent;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-primary);
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            transform: translateY(12px);
+        }
+        body.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+
+        .container { 
+            max-width: 480px; 
+            margin: 0 auto; 
+            min-height: calc(100vh - 60px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .logo { text-align: center; font-size: 2rem; margin-bottom: 20px; color: var(--accent); }
+        
+        .video-toggle { position: fixed; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 100; }
+        .video-toggle.hidden { display: none; }
+        .video-toggle button {
+            background: rgba(28, 28, 28, 0.63);
+            border: 1px solid rgba(69, 69, 69, 0.44);
+            border-radius: 6px;
+            color: #c2c2c2;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            overflow: hidden;
+            box-shadow: 0 0 0 rgba(0,0,0,0);
+        }
+        .video-toggle button:hover {
+            color: #fff;
+            border-color: var(--accent);
+            background: rgba(38, 38, 38, 0.8);
+            box-shadow: 0 0 18px rgba(253, 121, 168, 0.9);
+        }
+        .video-toggle button:active { transform: translateY(1px) scale(0.98); }
+
+        .top-buttons { position: fixed; top: 10px; right: 120px; display: flex; gap: 6px; z-index: 99; }
+        .top-buttons.hidden { display: none; }
+        .top-buttons button {
+            background: rgba(28, 28, 28, 0.63);
+            border: 1px solid rgba(69, 69, 69, 0.44);
+            border-radius: 6px;
+            color: #c2c2c2;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            width: auto;
+            height: auto;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            overflow: hidden;
+            box-shadow: 0 0 0 rgba(0,0,0,0);
+        }
+        .top-buttons button:hover {
+            color: #fff;
+            border-color: var(--accent);
+            background: rgba(38, 38, 38, 0.8);
+            box-shadow: 0 0 18px rgba(253, 121, 168, 0.9);
+        }
+        .top-buttons button:active { transform: translateY(1px) scale(0.98); }
+        .top-buttons .menu-btn { width: auto; }
+
+        .tabs { display: flex; gap: 12px; margin-bottom: 16px; }
+        .tab { flex: 1; padding: 14px; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; text-align: center; cursor: pointer; font-size: 1.1rem; color: var(--text-secondary); }
+        .tab.active { border-color: var(--accent); color: #fff; }
+        .tab:hover { background: rgba(255, 255, 255,0.1); }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--card-border);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover { border-color: var(--accent); }
+
+        .card h2 { font-size: 1.3rem; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+        .card h2 i { color: var(--accent); font-size: 1.2rem; }
+        .card p { font-size: 1rem; margin-bottom: 12px; color: var(--text-secondary); }
+
+        .key-display {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: var(--input-bg);
+            padding: 18px;
+            border-radius: 10px;
+            word-break: break-all;
+            font-size: 1rem;
+            margin: 14px 0;
+            border: 1px solid var(--card-border);
+        }
+
+        .menu-btn {
+            position: relative;
+            background: rgba(28, 28, 28, 0.63);
+            border: 1px solid rgba(69, 69, 69, 0.44);
+            border-radius: 8px;
+            color: #c2c2c2;
+            padding: 16px 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            overflow: hidden;
+            box-shadow: 0 0 0 rgba(0,0,0,0);
+        }
+
+        .menu-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.18) 35%, rgba(0,0,0,0.05) 70%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .menu-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: calc(100% + 40px);
+            height: calc(100% + 40px);
+            border-radius: 28px;
+            background: var(--accent);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            filter: blur(20px);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .menu-btn:hover {
+            color: #fff;
+            border-color: var(--accent);
+            background: rgba(38, 38, 38, 0.63);
+            box-shadow: 0 0 18px rgba(253, 121, 168, 0.95), 0 0 40px rgba(253, 121, 168, 0.6);
+        }
+        .menu-btn:hover::after { opacity: 0; }
+        .menu-btn:active { transform: scale(0.98); }
+
+        .password-container {
+            position: relative;
+            margin-bottom: 14px;
+        }
+        .password-container input {
+            width: 100%;
+            padding: 16px 50px 16px 18px;
+            margin-bottom: 0;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 47%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .password-toggle:hover {
+            color: var(--accent);
+        }
+        
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 14px 18px;
+            border-radius: 10px;
+            display: block;
+            font-size: 1rem;
+            margin-top: 12px;
+            border: 1px solid var(--card-border);
+        }
+
+        .success-badge { background: rgba(76,175,80,0.15); border-color: rgba(76,175,80,0.4); color: #6dd56d; }
+        .error-badge { background: rgba(244,67,54,0.15); border-color: rgba(244,67,54,0.4); color: #ff6b6b; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div id="transitionOverlay" style="position:fixed;inset:0;background:#0a0a0a;z-index:9999;opacity:1;pointer-events:none;transition:opacity 0.25s ease;"></div>
+    <video class="bg-video" autoplay muted loop playsinline id="bgVideo">
+        <source src="/api/video/background" type="video/webm">
+    </video>
+    <div class="overlay" id="bgOverlay"></div>
+    <div class="video-toggle" id="videoToggleBtn">
+        <button class="menu-btn" onclick="toggleVideo()">Выкл видео</button>
+    </div>
+    <div class="top-buttons hidden" id="topButtons">
+        <button class="menu-btn" onclick="navigateTo('/terms_site.html')">Правила</button>
+        <button class="menu-btn" onclick="navigateTo('/privacy_site.html')">Документы</button>
+        <button class="menu-btn" onclick="window.open('https://t.me/snbldEP','_blank')">Группа</button>
+        <button class="menu-btn" onclick="window.open('https://t.me/rtmnklvch','_blank')">Поддержка</button>
+    </div>
+    <div class="container">
+        <!-- ГОСТЕВОЙ ВИД -->
+        <div id="guestView">
+            <!-- Табы Вход / Регистрация -->
+            <div class="tabs">
+                <div class="tab active" data-tab="login">Вход</div>
+                {% if registration_open %}
+                <div class="tab" data-tab="register">Регистрация</div>
+                {% endif %}
+            </div>
+            
+            <!-- Вход -->
+            <div class="card" id="loginCard">
+                <h2><i class="fas fa-sign-in-alt"></i> Вход</h2>
+                <input type="text" id="loginUsername" placeholder="Логин">
+                <div class="password-container">
+                    <input type="password" id="loginPassword" placeholder="Пароль">
+                    <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="status-badge hidden" id="loginStatus"></div>
+                <button class="menu-btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Войти</button>
+            </div>
+            
+            <!-- Регистрация -->
+            {% if registration_open %}
+            <div class="card hidden" id="regCard">
+                <h2><i class="fas fa-user-plus"></i> Регистрация</h2>
+                <input type="text" id="regUsername" placeholder="Придумайте логин">
+                <div class="password-container">
+                    <input type="password" id="regPassword" placeholder="Придумайте пароль">
+                    <button type="button" class="password-toggle" onclick="togglePassword('regPassword', this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <div class="status-badge hidden" id="regStatus"></div>
+                <button class="menu-btn" id="regBtn"><i class="fas fa-user-plus"></i> Зарегистрироваться</button>
+            </div>
+            {% endif %}
+
+            <!-- Правила -->
+            <div class="card">
+                <h2><i class="fas fa-file-contract"></i> Правила</h2>
+                <button class="menu-btn" id="termsBtn"><i class="fas fa-scroll"></i> Пользовательское соглашение</button>
+                <button class="menu-btn" id="privacyBtn"><i class="fas fa-user-shield"></i> Политика конфиденциальности</button>
+            </div>
+
+            <!-- Поддержка -->
+            <div class="card">
+                <h2><i class="fas fa-link"></i> Ссылки</h2>
+                <button class="menu-btn" id="groupBtn"><i class="fas fa-users"></i> Группа</button>
+                <button class="menu-btn" id="supportBtn"><i class="fas fa-headset"></i> Поддержка</button>
+            </div>
+        </div>
+
+        <!-- ЛИЧНЫЙ КАБИНЕТ (после входа) -->
+        <div id="dashboardView" class="hidden">
+            <!-- Статус подписки -->
+            <div class="card">
+                <h2><i class="fas fa-check-circle"></i> Подписка</h2>
+                <div class="status-badge" id="subStatus">Проверка...</div>
+            </div>
+
+            <!-- Ключ + скачать (если подписка активна) -->
+            <div class="card hidden" id="keyCard">
+                <h2><i class="fas fa-key"></i> Мой ключ</h2>
+                <div class="key-display" id="keyDisplay">—</div>
+                <button class="menu-btn" id="copyKeyBtn"><i class="fas fa-copy"></i> Скопировать</button>
+                <button class="menu-btn" id="downloadBtn"><i class="fas fa-download"></i> Скачать программу</button>
+            </div>
+
+            <!-- Оплата (если нет подписки) -->
+            <div class="card hidden" id="paymentCard">
+                <h2><i class="fas fa-credit-card"></i> Оплата</h2>
+                <p>Способ оплаты:</p>
+                <div style="display:flex;gap:8px;margin-bottom:12px;">
+                    <button class="menu-btn active" id="methodSbp" onclick="setPaymentMethod(2)">₽ СБП</button>
+                    <button class="menu-btn" id="methodCrypto" onclick="setPaymentMethod(13)">₿ Крипта</button>
+                </div>
+                <p>Выберите тариф:</p>
+                <button class="menu-btn" data-amount="700" data-type="30d" id="price-30d">30 дней — 700₽</button>
+                <button class="menu-btn" data-amount="3700" data-type="180d" id="price-180d">180 дней — 3700₽</button>
+                <button class="menu-btn" data-amount="7700" data-type="365d" id="price-365d">365 дней — 7700₽</button>
+                <button class="menu-btn" data-amount="10000" data-type="permanent" id="price-permanent">Навсегда — 10000₽</button>
+                <div class="status-badge hidden" id="paymentStatus"></div>
+            </div>
+
+            <!-- Кнопка выхода -->
+            <button class="menu-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+        </div>
+    </div>
+
+<script>
+        var token = localStorage.getItem('snbld_token') || null;
+        var currentKey = null;
+        var currentUsername = localStorage.getItem('snbld_username') || null;
+        var selectedPaymentMethod = 2;
+
+        function setPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            var sbp = document.getElementById('methodSbp');
+            var crypto = document.getElementById('methodCrypto');
+            
+            // Принудительно сбрасываем все стили
+            [sbp, crypto].forEach(function(b) {
+                if (b) {
+                    b.classList.remove('active');
+                    b.style.borderColor = '';
+                    b.style.color = '';
+                    b.style.boxShadow = '';
+                }
+            });
+            
+            // Принудительно применяем активный стиль
+            var activeBtn = method === 2 ? sbp : crypto;
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.style.borderColor = 'var(--accent)';
+                activeBtn.style.color = '#fff';
+                activeBtn.style.boxShadow = '0 0 18px rgba(253, 121, 168, 0.95), 0 0 40px rgba(253, 121, 168, 0.6)';
+            }
+            
+            console.log('Payment method set to:', method);
+            
+            // Обновляем отображение цен в зависимости от метода
+            if (method === 13) {
+                // Крипта - показываем в USDT
+                document.getElementById('price-30d').innerHTML = '30 дней — ~8 USDT';
+                document.getElementById('price-180d').innerHTML = '180 дней — ~40 USDT';
+                document.getElementById('price-365d').innerHTML = '365 дней — ~85 USDT';
+                document.getElementById('price-permanent').innerHTML = 'Навсегда — ~110 USDT';
+            } else {
+                // СБП - показываем в рублях
+                document.getElementById('price-30d').innerHTML = '30 дней — 700₽';
+                document.getElementById('price-180d').innerHTML = '180 дней — 3700₽';
+                document.getElementById('price-365d').innerHTML = '365 дней — 7700₽';
+                document.getElementById('price-permanent').innerHTML = 'Навсегда — 10000₽';
+            }
+        }
+
+        // ============ ВХОД ============
+        document.getElementById('loginBtn').addEventListener('click', async function() {
+            var username = document.getElementById('loginUsername').value.trim();
+            var password = document.getElementById('loginPassword').value;
+            var status = document.getElementById('loginStatus');
+            
+            if (!username || !password) {
+                status.innerText = 'Заполните все поля';
+                status.classList.remove('hidden', 'success-badge');
+                status.classList.add('error-badge');
+                return;
+            }
+            
+            status.innerText = 'Вход...';
+            status.classList.remove('hidden', 'success-badge', 'error-badge');
+            
+            try {
+                var res = await fetch('/api/site_login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: username, password: password})
+                });
+                var data = await res.json();
+                
+                if (data.success) {
+                    localStorage.setItem('snbld_token', data.token);
+                    localStorage.setItem('snbld_username', username);
+                    token = data.token;
+                    currentUsername = username;
+                    showDashboard();
+                } else {
+                    status.innerText = data.error || 'Ошибка';
+                    status.classList.add('error-badge');
+                }
+            } catch (e) {
+                status.innerText = 'Ошибка соединения';
+                status.classList.add('error-badge');
+            }
+        });
+
+        // ============ РЕГИСТРАЦИЯ ============
+        // Карточки регистрации может не быть (регистрация закрыта) — обработчик не вешаем.
+        var regBtnEl = document.getElementById('regBtn');
+        if (regBtnEl) regBtnEl.addEventListener('click', async function() {
+            var username = document.getElementById('regUsername').value.trim();
+            var password = document.getElementById('regPassword').value;
+            var status = document.getElementById('regStatus');
+            
+            if (!username || !password) {
+                status.innerText = 'Заполните все поля';
+                status.classList.remove('hidden', 'success-badge');
+                status.classList.add('error-badge');
+                return;
+            }
+            
+            status.innerText = 'Регистрация...';
+            status.classList.remove('hidden', 'success-badge', 'error-badge');
+            
+            try {
+                var res = await fetch('/api/site_register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: username, password: password})
+                });
+                var data = await res.json();
+                
+                if (data.success) {
+                    localStorage.setItem('snbld_token', data.token);
+                    localStorage.setItem('snbld_username', username);
+                    token = data.token;
+                    currentUsername = username;
+                    showDashboard();
+                } else {
+                    status.innerText = data.error || 'Ошибка';
+                    status.classList.add('error-badge');
+                }
+            } catch (e) {
+                status.innerText = 'Ошибка соединения';
+                status.classList.add('error-badge');
+            }
+        });
+
+        // ============ ДОКУМЕНТЫ ============
+        document.getElementById('termsBtn').addEventListener('click', function() {
+            navigateTo('/terms_site.html');
+        });
+
+        document.getElementById('privacyBtn').addEventListener('click', function() {
+            navigateTo('/privacy_site.html');
+        });
+
+        // ============ ТАБЫ ============
+        document.querySelectorAll('.tab').forEach(function(tab) {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+                tab.classList.add('active');
+                if (tab.dataset.tab === 'login') {
+                    document.getElementById('loginCard').classList.remove('hidden');
+                    document.getElementById('regCard').classList.add('hidden');
+                } else {
+                    document.getElementById('loginCard').classList.add('hidden');
+                    document.getElementById('regCard').classList.remove('hidden');
+                }
+            });
+        });
+
+        // ============ ПОЛЕЗНЫЕ ССЫЛКИ ============
+        document.getElementById('groupBtn').addEventListener('click', function() {
+            window.open('https://t.me/snbldEP', '_blank');
+        });
+
+        document.getElementById('supportBtn').addEventListener('click', function() {
+            window.open('https://t.me/rtmnklvch', '_blank');
+        });
+
+        // ============ ДАШБОРД ============
+function showDashboard() {
+            document.getElementById('guestView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            document.getElementById('topButtons').classList.remove('hidden');
+            document.getElementById('videoToggleBtn').classList.remove('hidden');
+            checkKey();
+        }
+
+        // Update video toggle function
+        function toggleVideo() {
+            const video = document.getElementById('bgVideo');
+            const overlay = document.getElementById('bgOverlay');
+            const btn = document.querySelector('#videoToggleBtn button');
+            if (video.paused) {
+                video.play();
+                overlay.style.display = 'block';
+                btn.innerText = 'Выкл видео';
+            } else {
+                video.pause();
+                overlay.style.display = 'none';
+                btn.innerText = 'Вкл видео';
+            }
+        }
+
+        async function checkKey() {
+            if (!token) {
+                showPayment();
+                return;
+            }
+            
+            try {
+                var res = await fetch('/check_token', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({token})
+                });
+                var data = await res.json();
+                
+                if (data.message === 'Токен действителен' && data.key) {
+                    currentKey = data.key;
+                    document.getElementById('keyDisplay').innerText = data.key;
+                    document.getElementById('subStatus').innerText = '✅ Подписка активна';
+                    document.getElementById('subStatus').classList.add('success-badge');
+                    document.getElementById('keyCard').classList.remove('hidden');
+                    document.getElementById('paymentCard').classList.add('hidden');
+                } else {
+                    showPayment();
+                }
+            } catch (e) {
+                showPayment();
+            }
+        }
+
+        function showPayment() {
+            document.getElementById('subStatus').innerText = '❌ Подписка не активна';
+            document.getElementById('subStatus').classList.add('error-badge');
+            document.getElementById('keyCard').classList.add('hidden');
+            document.getElementById('paymentCard').classList.remove('hidden');
+        }
+
+        // ============ КОПИРОВАТЬ КЛЮЧ ============
+        document.getElementById('copyKeyBtn').addEventListener('click', function() {
+            var key = document.getElementById('keyDisplay').innerText;
+            navigator.clipboard.writeText(key);
+            document.getElementById('copyKeyBtn').innerHTML = '✅ Скопировано!';
+            setTimeout(function() {
+                document.getElementById('copyKeyBtn').innerHTML = '<i class="fas fa-copy"></i> Скопировать';
+            }, 2000);
+        });
+
+        // ============ СКАЧАТЬ ============
+        document.getElementById('downloadBtn').addEventListener('click', function() {
+            if (currentKey) {
+                window.location.href = '/download/' + currentKey;
+            }
+        });
+
+        // ============ ОПЛАТА ============
+        document.querySelectorAll('#paymentCard .menu-btn[data-amount]').forEach(function(btn) {
+            btn.addEventListener('click', async function() {
+                var amount = parseInt(btn.dataset.amount);
+                var subType = btn.dataset.type;
+                var status = document.getElementById('paymentStatus');
+                
+                if(!currentUsername) {
+                    status.innerText = 'Ошибка: войдите на сайт';
+                    status.classList.remove('hidden');
+                    status.classList.add('error-badge');
+                    return;
+                }
+                
+                status.innerText = 'Создание платежа...';
+                status.classList.remove('hidden');
+                
+                try {
+                    var res = await fetch('/api/create_payment', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            username: currentUsername,
+                            amount: amount,
+                            subscription_type: subType,
+                            payment_method: parseInt(selectedPaymentMethod)
+                        })
+                    });
+                    var data = await res.json();
+                    
+                    if (data.success && data.payment_url) {
+                        status.innerText = 'Перенаправление...';
+                        status.classList.add('success-badge');
+                        window.location.href = data.payment_url;
+                    } else {
+                        status.innerText = 'Ошибка: ' + (data.error || 'Unknown');
+                        status.classList.add('error-badge');
+                    }
+                } catch (e) {
+                    status.innerText = 'Ошибка соединения';
+                    status.classList.add('error-badge');
+                }
+            });
+        });
+
+        // ============ ВЫХОД ============
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if (!confirm('Вы уверены, что хотите выйти?')) return;
+            localStorage.removeItem('snbld_token');
+            localStorage.removeItem('snbld_username');
+            token = null;
+            currentUsername = null;
+            currentKey = null;
+            document.getElementById('guestView').classList.remove('hidden');
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('topButtons').classList.add('hidden');
+            document.getElementById('videoToggleBtn').classList.remove('hidden');
+            // Очистить поля
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            var ru = document.getElementById('regUsername'), rp = document.getElementById('regPassword');
+            if (ru) ru.value = '';
+            if (rp) rp.value = '';
+            // Сбросить текст кнопки видео
+            document.querySelector('#videoToggleBtn button').innerText = 'Выкл видео';
+        });
+
+        
+
+        // ============ ПОКАЗАТЬ/СКРЫТЬ ПАРОЛЬ ============
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // ============ ЗАГРУЗКА ============
+        if (token) {
+            showDashboard();
+        }
+
+        function navigateTo(url) {
+            var overlay = document.getElementById('transitionOverlay');
+            overlay.style.opacity = '1';
+            overlay.style.pointerEvents = 'auto';
+            setTimeout(function() {
+                window.location.href = url;
+            }, 250);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('visible');
+            setTimeout(function() {
+                var overlay = document.getElementById('transitionOverlay');
+                overlay.style.opacity = '0';
+                setTimeout(function() {
+                    overlay.style.pointerEvents = 'none';
+                }, 300);
+            }, 10);
+        });
+    
+</script>
+</body>
+</html>

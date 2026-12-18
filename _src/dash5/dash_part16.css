@@ -1,0 +1,147 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 16: визуал по плану.
+
+   Плитки KPI, виджеты правой колонки (погода, итоги месяца),
+   чипы сотрудников, пустые состояния, заголовки секций.
+   Всё «плоское + свет по кромкам», без теней в кадре (60 fps).
+   ============================================================ */
+
+/* ---------- 1. плитки KPI: иерархия и иконка в плитке ---------- */
+.kpi-label{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text-3);
+}
+.kpi-label .ic{
+  width:26px;height:26px;padding:5px;border-radius:8px;flex:0 0 auto;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+}
+.kpi-value{
+  font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+.kpi-hint{font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:6px}
+.kpi-hint::before{
+  content:'';width:5px;height:5px;border-radius:50%;flex:0 0 auto;
+  background:var(--accent-line);
+}
+.kpi:hover .kpi-hint::before{background:var(--accent)}
+
+/* ---------- 2. погода: крупная температура, чипы людей, лента часов ---------- */
+.w-temp{
+  font-size:30px;font-weight:700;letter-spacing:-.035em;line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.w-desc{font-size:12px;color:var(--text-2);margin-top:3px}
+.w-date{
+  font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--text-3);white-space:nowrap;
+}
+.w-workers{
+  display:flex;align-items:center;gap:6px;justify-content:flex-end;
+  min-width:0;overflow:hidden;
+}
+.w-workers > span{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.ww-initial{
+  width:18px;height:18px;border-radius:50%;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:var(--surface-3);border:1px solid var(--border-2);
+  font-size:9px;font-weight:700;color:var(--text-2);
+  font-variant-numeric:tabular-nums;
+}
+.w-workers > span > span:last-child{
+  font-size:11px;font-weight:600;color:var(--text-2);
+  max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ww-more{
+  padding:2px 7px;border-radius:999px;flex:0 0 auto;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.wh-item{
+  flex:0 0 auto;min-width:56px;padding:8px 9px;border-radius:11px;
+  background:var(--surface-3);border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:border-color .18s ease,transform .18s var(--eas-out),background .18s ease;
+}
+.wh-item:hover{border-color:var(--border-strong);transform:translateY(-2px);background:var(--surface-2)}
+.wh-t{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.wh-rain{font-size:10px;font-weight:600;color:var(--info);font-variant-numeric:tabular-nums}
+
+/* ---------- 3. итоги месяца: строки с точечными разделителями ---------- */
+.side-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:9px 2px;border-radius:8px;
+  font-size:12px;color:var(--text-3);
+  transition:background .16s ease,color .16s ease;
+}
+.side-row + .side-row{border-top:1px dashed var(--border)}
+.side-row b{
+  font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.side-row:hover{background:var(--surface-2);color:var(--text-2)}
+.side-row:hover b{color:var(--accent)}
+
+/* ---------- 4. чипы сотрудников ---------- */
+.emp-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 11px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);
+  font-size:12px;font-weight:500;
+  transition:border-color .18s ease,color .18s ease,background .18s ease,transform .18s var(--eas-out);
+}
+.emp-chip::before{
+  content:'';width:6px;height:6px;border-radius:50%;flex:0 0 auto;
+  background:var(--border-strong);
+  transition:background .18s ease,transform .2s var(--eas-spring);
+}
+.emp-chip:hover{color:var(--text);border-color:var(--border-strong);transform:translateY(-1px)}
+.emp-chip.active{
+  color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft);
+}
+.emp-chip.active::before{background:var(--accent);transform:scale(1.15)}
+
+/* ---------- 5. заголовки секций ---------- */
+.section-title{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-3);
+}
+.section-title .ic{color:var(--accent-line)}
+.section-title::before{
+  content:'';width:3px;height:13px;border-radius:2px;
+  background:linear-gradient(180deg,var(--accent),transparent);
+}
+
+/* ---------- 6. пустые состояния ---------- */
+.empty{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:26px 18px;border-radius:var(--radius-md);
+  background:var(--surface-2);border:1px dashed var(--border-2);
+  text-align:center;
+}
+.empty .ic{
+  width:44px;height:44px;padding:11px;border-radius:14px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  margin-bottom:2px;
+}
+.empty h4{font-size:14px;font-weight:600;color:var(--text)}
+.empty p{font-size:12px;color:var(--text-3);line-height:1.45;max-width:34ch;margin:0}
+
+/* ---------- 7. аккуратные подписи в таблице и легенде ---------- */
+table.schedule th{
+  font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--text-3);
+}
+.legend,.dash-legend{font-size:11px;color:var(--text-3)}
+.legend .ic,.dash-legend .ic{width:14px;height:14px}
+
+/* ---------- 8. нижнее меню: подписи и активный пульс ---------- */
+.bottom-nav button span{font-size:11px;font-weight:600;letter-spacing:.005em}
+.bottom-nav button.active .ic{transform:translateY(-1px) scale(1.06)}
+.bottom-nav .ic{transition:transform .22s var(--eas-spring)}
+
+@media (prefers-reduced-motion:reduce){
+  .wh-item,.emp-chip,.bottom-nav .ic{transition:none!important;transform:none!important}
+}

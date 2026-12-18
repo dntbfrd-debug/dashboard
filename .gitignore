@@ -1,0 +1,21 @@
+# Секреты
+.env
+.env.*
+!.env.template
+
+# Состояние и данные
+*.db
+*.db-*
+*.log
+*.session
+backups/
+downloads/
+static/stone_imgs/
+ig_cache/
+
+# Кэши и зависимости
+venv/
+.venv/
+__pycache__/
+*.pyc
+node_modules/

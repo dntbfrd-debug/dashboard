@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0c0b">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>SNBLD · панель сотрудника — график смен и выручка</title>
+<meta name="description" content="Панель сотрудника SNBLD: график смен, выручка, закуп и приход товара, ревизия и чат смены. Вход по логину сотрудника, работает с телефона и с компьютера.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SNBLD">
+<meta property="og:title" content="SNBLD — панель сотрудника">
+<meta property="og:description" content="График смен, выручка, закуп и приход товара, ревизия и чат смены — в одной панели.">
+<meta property="og:url" content="https://snbld.ru/dashboard">
+<meta property="og:locale" content="ru_RU">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 4c-8 0-13 3.4-13 9.5A7 7 0 0 0 9.5 19C15.5 19 20 14 20 4z' fill='none' stroke='%234ade80' stroke-width='2'/%3E%3C/svg%3E">
+<script>
+/* тема до первой отрисовки — без «вспышки» */
+(function(){try{
+  var t=localStorage.getItem('snbld_theme')||'dark';
+  var d=t==='dark'||(t==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme',d?'dark':'light');
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="/static/dash5/v5.css?v=cc2ca79c">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5L9.5 17 4 11.5"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5l-4-4L4 16v4z"/><path d="M14.5 5.5l4 4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3M9 21h6"/></symbol>
+<symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M15 10.5V6a3 3 0 0 0-5.6-1.5M9 9v2a3 3 0 0 0 4.8 2.4"/><path d="M5.5 11.5a6.5 6.5 0 0 0 9.9 5.5M12 18v3M9 21h6"/><path d="M3 3l18 18"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3.5l1.5 4.1 4.1 1.5-4.1 1.5L11 14.7 9.5 10.6 5.4 9.1l4.1-1.5L11 3.5z"/><path d="M17.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.7-2.5h6.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20.5 3.5L10.5 13.5"/><path d="M20.5 3.5l-6.6 17-3.4-7-7-3.4 17-6.6z"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v6h-6"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.8"/><path d="M10.8 12.2L20 3M16.5 6.5l2.5 2.5M13.8 9.2l2.5 2.5"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3.5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H15"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></symbol>
+<symbol id="i-login" viewBox="0 0 24 24"><path d="M9 4H5.5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1H9"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.2"/><path d="M3.5 20a6 6 0 0 1 12 0"/><path d="M16.5 5.4a3.2 3.2 0 0 1 0 6.2"/><path d="M18 14.6A6 6 0 0 1 21 20"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20M15 9.5V20"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9.5" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2.2l2.3 11.1a1 1 0 0 0 1 .8h9.1a1 1 0 0 0 1-.8L20 8H6.2"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M20.5 8L12 4 3.5 8 12 12l8.5-4z"/><path d="M3.5 8v8L12 20l8.5-4V8"/><path d="M12 12v8"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M15 5.5h1.8a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H7.2a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1H9"/><path d="M9.5 11h5M9.5 15h3.5"/></symbol>
+<symbol id="i-calculator" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 7h7"/><path d="M9 12h.01M12 12h.01M15 12h.01M9 16.5h.01M12 16.5h.01M15 16.5h.01"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v4.5a4.5 4.5 0 0 1-9 0V4z"/><path d="M7.5 5.5H4.5v1.8a3 3 0 0 0 3 3M16.5 5.5h3v1.8a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 21h7l-.8-4h-5.4l-.8 4z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V3.5"/><path d="M5.5 4.5h10.8l-1.6 4 1.6 4H5.5"/></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12.5" rx="2.2"/><path d="M9 7.5V4.8h6v2.7"/><path d="M3 13h18"/></symbol>
+<symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M2.8 12a9.2 9.2 0 0 1 18.4 0z"/><path d="M12 12v6.5a2.3 2.3 0 0 0 4.6 0"/><path d="M12 3v1.2"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 12V6.6a1.6 1.6 0 0 1 3.2 0V12"/><path d="M12.2 12V8.4a1.6 1.6 0 0 1 3.2 0V12"/><path d="M15.4 12v-1.6a1.6 1.6 0 0 1 3.2 0v5a6.4 6.4 0 0 1-6.4 6.4h-.6A6.4 6.4 0 0 1 5.2 15.4v-3.2a1.6 1.6 0 0 1 3.2 0V12"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 14.8A8.6 8.6 0 0 1 9.2 3.8a8.6 8.6 0 1 0 11 11z"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2.2"/><path d="M9 20.5h6M12 16.5v4"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h9.8a4.2 4.2 0 0 0 .5-8.4A5.6 5.6 0 0 0 6.6 10.9 3.8 3.8 0 0 0 7 18.5z"/></symbol>
+<symbol id="i-cloud-sun" viewBox="0 0 24 24"><circle cx="8.2" cy="8" r="2.6"/><path d="M8.2 2.4v1.3M8.2 12.3v1.3M2.6 8h1.3M12.5 8h1.3M4.2 4l.9.9M11.3 11.1l.9.9M12.2 4l-.9.9M4.2 12l.9-.9"/><path d="M10.5 20.5h7.3a3.4 3.4 0 0 0 .4-6.8A4.6 4.6 0 0 0 9.3 14.3a3.1 3.1 0 0 0 1.2 6.2z"/></symbol>
+<symbol id="i-cloud-rain" viewBox="0 0 24 24"><path d="M7 16.5h9.8a4.2 4.2 0 0 0 .5-8.4A5.6 5.6 0 0 0 6.6 8.9 3.8 3.8 0 0 0 7 16.5z"/><path d="M9 19l-.8 2.4M13 19l-.8 2.4M17 19l-.8 2.4"/></symbol>
+<symbol id="i-cloud-heavy" viewBox="0 0 24 24"><path d="M7 15h9.8a4.2 4.2 0 0 0 .5-8.4A5.6 5.6 0 0 0 6.6 7.4 3.8 3.8 0 0 0 7 15z"/><path d="M8 18l-1 2.6M12 18l-1 2.6M16 18l-1 2.6M10 21.5l-.6 1.5M14 21.5l-.6 1.5"/></symbol>
+<symbol id="i-fog" viewBox="0 0 24 24"><path d="M4.5 8.5h11M6.5 12.5h13M4.5 16.5h11"/><path d="M17 8.5h2.5M19.5 16.5H22"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3.2v17.6M4.4 7.6l15.2 8.8M19.6 7.6L4.4 16.4"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.5L5.5 13.2h5.6l-.8 8.3 7.7-10.7h-5.6l.8-8.3z"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><circle cx="8.6" cy="10" r="1.7"/><path d="M21 15.5l-5-5-6.5 6.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10.5v4M12 17.5h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10.5" rx="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2"/><path d="M20 20l-4.6-4.6"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5.5h16l-6.2 7.2v6.3l-3.6-1.7v-4.6L4 5.5z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10.5M8 11.5l4 4 4-4M4 20.5h16"/></symbol>
+<symbol id="i-spinner" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.5 19.5V10M10.5 19.5V4.5M16.5 19.5v-6"/><path d="M3 21.5h18"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5S21.5 12 21.5 12S18 18.5 12 18.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.6 6.1A8.6 8.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.3 4"/><path d="M6.4 7.6A16.5 16.5 0 0 0 2.5 12s3.5 6 9.5 6a9 9 0 0 0 4-.9"/><path d="M9.9 9.9a3.2 3.2 0 0 0 4.3 4.3"/><path d="M3 3l18 18"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 4v16M15 4v16"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.6" cy="6" r="1.1"/><circle cx="3.6" cy="12" r="1.1"/><circle cx="3.6" cy="18" r="1.1"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c-8 0-13 3.4-13 9.5A7 7 0 0 0 9.5 19C15.5 19 20 14 20 4z"/><path d="M4 20c2.5-4.5 6-8 11-11"/></symbol>
+<symbol id="i-vk" viewBox="0 0 24 24"><path d="M4 8h2.4c.4 3 1.8 5.2 3.4 6.4V8h2.2v3.2l2.6-3.2h2.6l-3.1 3.8L18 19h-2.7l-2.3-3.4L12 17.4V19H9.6c-3 0-5-2.6-5.6-11z"/></symbol>
+<symbol id="i-telegram" viewBox="0 0 24 24"><path d="M21 4.2L2.8 11l4.9 1.7L11.5 20l3-4.4 5 3.4L21 4.2z"/><path d="M7.7 12.7l8.6-6-6 7.2"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+<symbol id="i-party" viewBox="0 0 24 24"><path d="M4 20l5.5-13 7.5 7.5L4 20z"/><path d="M13 4.5l.9 2.4M17.5 3l.5 2.5M20.5 7.5l-2.4.9M18.5 12l-2.4-.9"/></symbol>
+</svg>
+<a href="#viewSchedule" class="skip-link">Перейти к содержимому</a>
+
+<div id="loadingScreen">
+  <div class="loader-logo">SNBLD</div>
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Загружаю панель…</div>
+</div>
+
+<div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+<div class="app">
+
+  <!-- ══ левая навигация (десктоп) ══ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-leaf"></use></svg></span>
+      <div class="brand-text">
+        <div class="brand-name">SNBLD</div>
+        <div class="brand-sub">панель сотрудника</div>
+      </div>
+    </div>
+
+    <nav class="side-nav" aria-label="Разделы">
+      <button type="button" class="side-item" data-tab="schedule" onclick="switchTab('schedule')"><svg class="ic"><use href="#i-grid"></use></svg><span>График</span></button>
+      <button type="button" class="side-item" data-tab="revenue" onclick="switchTab('revenue')"><svg class="ic"><use href="#i-coins"></use></svg><span>Выручка</span></button>
+      <button type="button" class="side-item" data-tab="purchase" onclick="switchTab('purchase')"><svg class="ic"><use href="#i-cart"></use></svg><span>Закуп</span></button>
+      <button type="button" class="side-item" data-tab="arrivals" onclick="switchTab('arrivals')"><svg class="ic"><use href="#i-box"></use></svg><span>Приход</span></button>
+      <button type="button" class="side-item" data-tab="revision" onclick="switchTab('revision')"><svg class="ic"><use href="#i-clipboard"></use></svg><span>Ревизия</span></button>
+    </nav>
+
+    <!-- блок «сотрудник» убран: владелец сказал «зачем эта панелька, убери её вообще,
+         это бесполезная информация». Профиль и настройки — только в меню аватара справа. -->
+  </aside>
+
+  <!-- ══ основная область ══ -->
+  <div class="main">
+
+    <header class="topbar">
+      <button type="button" class="icon-btn side-toggle" id="sideToggle" onclick="toggleSide()" title="Скрыть/показать меню" aria-label="Скрыть или показать боковое меню" aria-expanded="true"><svg class="ic ic-sm"><use href="#i-menu"></use></svg></button>
+
+      <div class="topbar-left">
+        <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-leaf"></use></svg></span>
+        <div style="min-width:0">
+          <div class="page-title" id="pageTitle">График</div>
+          <div class="page-sub" id="pageSub">—</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="revDot" class="rev-dot hidden" title="Не заполнена выручка"></span>
+
+        <div class="theme-switch" role="group" aria-label="Тема оформления">
+          <button type="button" id="thmDark" onclick="setTheme('dark')" title="Тёмная тема" aria-label="Тёмная тема"><svg class="ic"><use href="#i-moon"></use></svg></button>
+          <button type="button" id="thmLite" onclick="setTheme('light')" title="Светлая тема" aria-label="Светлая тема"><svg class="ic"><use href="#i-sun"></use></svg></button>
+          <button type="button" id="thmAuto" onclick="setTheme('auto')" title="Как в системе" aria-label="Как в системе"><svg class="ic"><use href="#i-monitor"></use></svg></button>
+        </div>
+
+        <button type="button" class="icon-btn top-chat" id="chatBtn" onclick="openChat()" title="Чат смены" aria-label="Чат смены"><svg class="ic ic-sm"><use href="#i-telegram"></use></svg><span class="chat-badge hidden" id="chatBadge">0</span></button>
+
+        <button type="button" class="icon-btn top-refresh" onclick="refreshAll()" title="Обновить данные" aria-label="Обновить"><svg class="ic ic-sm"><use href="#i-refresh"></use></svg></button>
+
+        <button type="button" class="user-chip" id="userChip" onclick="toggleUserMenu(event)" aria-haspopup="menu" aria-expanded="false">
+          <span class="avatar" id="selfAva"></span>
+          <span class="u-name" id="userInfo"></span>
+          <svg class="ic ic-sm"><use href="#i-chevron-down"></use></svg>
+        </button>
+
+        <div class="popover hidden" id="userMenu" role="menu" aria-label="Профиль">
+          <div class="popover-head">
+            <span class="avatar avatar-lg" id="menuAva"></span>
+            <div style="min-width:0">
+              <div class="pop-name" id="menuName">—</div>
+              <div class="pop-role">сотрудник</div>
+            </div>
+          </div>
+          <button type="button" class="pop-item" role="menuitem" onclick="menuAct('refresh')"><svg class="ic"><use href="#i-refresh"></use></svg>Обновить данные</button>
+          <label class="pop-item" role="menuitem"><svg class="ic"><use href="#i-camera"></use></svg>Сменить аватар<input type="file" accept="image/*" style="display:none" onchange="uploadSelfAvatar(event)" aria-label="Загрузить фото профиля"></label>
+          <button type="button" class="pop-item" role="menuitem" onclick="menuAct('pw')"><svg class="ic"><use href="#i-key"></use></svg>Сменить пароль</button>
+          <div class="pop-sep"></div>
+          <button type="button" class="pop-item is-danger" role="menuitem" onclick="menuAct('out')"><svg class="ic"><use href="#i-logout"></use></svg>Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ══ виджеты (справа на десктопе, сверху на мобильном) ══ -->
+      <section class="side-col" aria-label="Виджеты">
+        <div id="weatherWidget" class="weather hidden">
+          <div class="w-top">
+            <div class="w-left">
+              <div class="w-icon"><svg class="ic"><use href="#i-sun"></use></svg></div>
+              <div>
+                <span class="w-temp" id="wTemp">--°</span>
+                <span class="w-desc" id="wDesc">загрузка…</span>
+              </div>
+            </div>
+            <div class="w-right">
+              <div class="w-date" id="wDate"></div>
+              <div class="w-workers" id="wWorkers"></div>
+            </div>
+          </div>
+          <div class="w-hourly" id="wHourly"></div>
+        </div>
+
+        <div class="side-widget" id="monthSummary">
+          <h4><svg class="ic"><use href="#i-chart"></use></svg> Итоги месяца</h4>
+          <div class="side-rows">
+            <div class="side-row"><span>Выручка</span><b id="msRev">—</b></div>
+            <div class="side-row"><span>Заполнено дней</span><b id="msDays">—</b></div>
+            <div class="side-row"><span>Смен по графику</span><b id="msShifts">—</b></div>
+            <div class="side-row"><span>Лучший день</span><b id="msBest">—</b></div>
+          </div>
+          <div class="mini-chart" id="msChart"></div>
+          <div class="mini-legend"><span id="msChartFrom"></span><span id="msChartTo"></span></div>
+        </div>
+
+        <div id="chatTile" class="weather hidden chat-tile">
+          <div class="card-head" style="padding:0 0 10px;border:0">
+            <h3><svg class="ic"><use href="#i-telegram"></use></svg> Чат смены</h3>
+            <span class="head-meta"><span class="chat-dot"></span> онлайн</span>
+          </div>
+          <div class="w-chat-msgs" id="wChatMsgs"></div>
+          <div class="w-chat-row">
+            <input type="text" id="chatInput" placeholder="Сообщение…" maxlength="500"
+              onkeydown="if(event.key==='Enter')sendChatMsg()"
+              onfocus="document.querySelector('#chatTile .chat-dot')?.remove()">
+            <button type="button" class="w-chat-btn" onclick="sendChatMsg()" title="Отправить" aria-label="Отправить"><svg class="ic"><use href="#i-send"></use></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ разделы ══ -->
+      <div class="views">
+
+        <!-- ── ГРАФИК ── -->
+        <div id="viewSchedule" class="view">
+          <div class="month-nav">
+            <button type="button" onclick="changeMonth(-1)" aria-label="Предыдущий месяц"><svg class="ic"><use href="#i-chevron-left"></use></svg></button>
+            <span class="month-label" id="monthLabel"></span>
+            <button type="button" onclick="changeMonth(1)" aria-label="Следующий месяц"><svg class="ic"><use href="#i-chevron-right"></use></svg></button>
+            <button type="button" class="today-btn" onclick="goToday()">Сегодня</button>
+          </div>
+
+          <div class="sch-toolbar">
+            <div class="view-switch" id="schViewSwitch" role="group" aria-label="Вид графика">
+              <button type="button" class="active" data-view="cal" onclick="setSchView('cal')" title="Календарь" aria-label="Календарь" aria-pressed="true"><svg class="ic"><use href="#i-calendar"></use></svg></button>
+              <button type="button" data-view="days" onclick="setSchView('days')" title="Списком" aria-label="Списком" aria-pressed="false"><svg class="ic"><use href="#i-list"></use></svg></button>
+              <button type="button" data-view="table" onclick="setSchView('table')" title="Таблица" aria-label="Таблица" aria-pressed="false"><svg class="ic"><use href="#i-table"></use></svg></button>
+            </div>
+            <div class="emp-filter" id="empFilter" role="group" aria-label="Сотрудники"></div>
+          </div>
+
+          <div class="chip-row" id="schChips"></div>
+
+          <div class="legend">
+            <span><span class="sq sq-full"></span> Полный</span>
+            <span><span class="sq sq-half"></span> 0.5</span>
+            <span><span class="sq sq-off"></span> Выходной</span>
+            <span class="muted" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px">
+              <svg class="ic"><use href="#i-hand"></use></svg> клетка — смена, дата — все сотрудники
+            </span>
+          </div>
+
+          <div class="schedule-scroll">
+            <div id="scheduleContainer" class="loading">Загрузка…</div>
+          </div>
+
+          <div class="sch-tiles">
+            <div class="sch-tile" onclick="sendScheduleScreenshot(0, this)"><svg class="ic"><use href="#i-send"></use></svg><span>Эта неделя в ТГ</span></div>
+            <div class="sch-tile" onclick="sendScheduleScreenshot(1, this)"><svg class="ic"><use href="#i-send"></use></svg><span>След. неделя в ТГ</span></div>
+          </div>
+
+          <div class="mgmt hidden" id="adminSection">
+            <div class="mgmt-title"><svg class="ic"><use href="#i-users"></use></svg> Управление сотрудниками</div>
+            <div class="add-row">
+              <input type="text" id="newEmpName" placeholder="Имя сотрудника" autocomplete="off">
+              <button type="button" onclick="addEmployee()" aria-label="Добавить сотрудника"><svg class="ic"><use href="#i-plus"></use></svg></button>
+            </div>
+            <div id="employeeList"></div>
+          </div>
+        </div>
+
+        <!-- ── ВЫРУЧКА ── -->
+        <div id="viewRevenue" class="view hidden">
+          <div class="month-nav">
+            <button type="button" onclick="shiftMonthView(-1)" aria-label="Предыдущий месяц"><svg class="ic"><use href="#i-chevron-left"></use></svg></button>
+            <span class="month-label" id="revenueMonthLabel"></span>
+            <button type="button" onclick="shiftMonthView(1)" aria-label="Следующий месяц"><svg class="ic"><use href="#i-chevron-right"></use></svg></button>
+            <button type="button" class="today-btn" onclick="revenueToday()">Сегодня</button>
+          </div>
+          <div class="kpi-row" id="revKpis">
+            <div class="kpi kpi-lead">
+              <div class="kpi-label"><svg class="ic"><use href="#i-coins"></use></svg> Выручка за месяц</div>
+              <div class="kpi-value" id="kpiRev">—</div>
+              <div class="kpi-hint" id="kpiRevHint">нет данных</div>
+            </div>
+            <div class="kpi k-info">
+              <div class="kpi-label"><svg class="ic"><use href="#i-calendar"></use></svg> Заполнено дней</div>
+              <div class="kpi-value" id="kpiDays">—</div>
+              <div class="kpi-hint" id="kpiDaysHint"></div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label"><svg class="ic"><use href="#i-chart"></use></svg> Средний день</div>
+              <div class="kpi-value" id="kpiAvg">—</div>
+              <div class="kpi-hint">по заполненным</div>
+            </div>
+            <div class="kpi k-warn">
+              <div class="kpi-label"><svg class="ic"><use href="#i-trophy"></use></svg> Лучший день</div>
+              <div class="kpi-value" id="kpiBest">—</div>
+              <div class="kpi-hint" id="kpiBestHint"></div>
+            </div>
+          </div>
+          <div id="revenueContainer" class="loading">Загрузка…</div>
+        </div>
+
+        <!-- ── ЗАКУП ── -->
+        <div id="viewPurchase" class="view hidden">
+          <div class="month-nav">
+            <button type="button" onclick="changePurchaseMonth(-1)" aria-label="Предыдущий месяц"><svg class="ic"><use href="#i-chevron-left"></use></svg></button>
+            <span class="month-label" id="purchaseMonthLabel"></span>
+            <button type="button" onclick="changePurchaseMonth(1)" aria-label="Следующий месяц"><svg class="ic"><use href="#i-chevron-right"></use></svg></button>
+            <button type="button" class="today-btn" onclick="goTodayPurchase()">Сегодня</button>
+            <button type="button" class="today-btn accent" onclick="editPurchaseDay(getTodayStr())"><svg class="ic"><use href="#i-plus"></use></svg> Закуп</button>
+          </div>
+          <div class="section-title"><svg class="ic"><use href="#i-cart"></use></svg>Закуп по дням</div>
+          <div id="purchaseContainer" style="padding:6px 0">
+            <div class="rev-grid" id="purchaseGrid"></div>
+          </div>
+        </div>
+
+        <!-- ── ПРИХОД ── -->
+        <div id="viewArrivals" class="view hidden">
+          <div class="month-nav">
+            <button type="button" onclick="changeArrivalMonth(-1)" aria-label="Предыдущий месяц"><svg class="ic"><use href="#i-chevron-left"></use></svg></button>
+            <span class="month-label" id="arrivalMonthLabel"></span>
+            <button type="button" onclick="changeArrivalMonth(1)" aria-label="Следующий месяц"><svg class="ic"><use href="#i-chevron-right"></use></svg></button>
+            <button type="button" class="today-btn" onclick="goTodayArrival()">Сегодня</button>
+            <button type="button" class="today-btn accent" onclick="editArrivalDay(getTodayStr())"><svg class="ic"><use href="#i-plus"></use></svg> Приход</button>
+          </div>
+          <div class="section-title"><svg class="ic"><use href="#i-box"></use></svg>Приход по дням</div>
+          <div id="arrivalContainer" style="padding:6px 0">
+            <div class="rev-grid" id="arrivalGrid"></div>
+          </div>
+        </div>
+
+        <!-- ── РЕВИЗИЯ ── -->
+        <div id="viewRevision" class="view hidden">
+          <div class="month-nav">
+            <button type="button" onclick="changeRevisionMonth(-1)" aria-label="Предыдущий месяц"><svg class="ic"><use href="#i-chevron-left"></use></svg></button>
+            <span class="month-label" id="revisionMonthLabel"></span>
+            <button type="button" onclick="changeRevisionMonth(1)" aria-label="Следующий месяц"><svg class="ic"><use href="#i-chevron-right"></use></svg></button>
+            <button type="button" class="today-btn" onclick="goTodayRevision()">Сегодня</button>
+            <button type="button" class="today-btn accent" onclick="openRevisionModal(getTodayStr())"><svg class="ic"><use href="#i-plus"></use></svg> Ревизия</button>
+          </div>
+          <div class="section-title"><svg class="ic"><use href="#i-clipboard"></use></svg>Ревизии по дням</div>
+          <div id="revisionContainer" style="padding:6px 0">
+            <div class="rev-grid" id="revisionGrid"></div>
+          </div>
+        </div>
+
+      </div><!-- /views -->
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ навигация (мобильная) ══ -->
+<nav class="bottom-nav" role="tablist" aria-label="Навигация по разделам">
+  <button type="button" role="tab" aria-selected="true" id="bnSchedule" onclick="switchTab('schedule')"><svg class="ic"><use href="#i-table"></use></svg>График</button>
+  <button type="button" role="tab" aria-selected="false" id="bnRevenue" onclick="switchTab('revenue')"><svg class="ic"><use href="#i-coins"></use></svg>Выручка</button>
+  <button type="button" role="tab" aria-selected="false" id="bnPurchase" onclick="switchTab('purchase')"><svg class="ic"><use href="#i-cart"></use></svg>Закуп</button>
+  <button type="button" role="tab" aria-selected="false" id="bnArrivals" onclick="switchTab('arrivals')"><svg class="ic"><use href="#i-box"></use></svg>Приход</button>
+  <button type="button" role="tab" aria-selected="false" id="bnRevision" onclick="switchTab('revision')"><svg class="ic"><use href="#i-clipboard"></use></svg>Ревизия</button>
+</nav>
+
+<!-- ══ legacy FAB (скрыт, нужен JS) ══ -->
+<div class="legacy-fab" aria-hidden="true">
+  <div class="fab-wrap" style="margin-left:0">
+    <button type="button" class="fab-btn" id="fabBtn" onclick="toggleFabMenu()"><svg class="ic"><use href="#i-menu"></use></svg></button>
+    <span class="fab-label">меню</span>
+  </div>
+  <div class="fab-overlay hidden" id="fabOverlay" onclick="closeFabMenu()"></div>
+  <div class="fab-menu hidden" id="fabMenu" style="position:fixed;z-index:95">
+    <button type="button" onclick="switchTab('schedule');closeFabMenu()" id="fabSchedule"><svg class="ic"><use href="#i-table"></use></svg> График</button>
+    <button type="button" onclick="switchTab('revenue');closeFabMenu()" id="fabRevenue"><svg class="ic"><use href="#i-coins"></use></svg> Выручка</button>
+    <button type="button" onclick="switchTab('purchase');closeFabMenu()" id="fabPurchase"><svg class="ic"><use href="#i-cart"></use></svg> Закуп</button>
+    <button type="button" onclick="switchTab('arrivals');closeFabMenu()" id="fabArrivals"><svg class="ic"><use href="#i-box"></use></svg> Приход</button>
+    <button type="button" onclick="switchTab('revision');closeFabMenu()" id="fabRevision"><svg class="ic"><use href="#i-clipboard"></use></svg> Ревизия</button>
+  </div>
+</div>
+
+<!-- ══ модальные окна ══ -->
+<div id="revModal" class="modal-overlay hidden" onclick="closeRevModal(event)" role="dialog" aria-modal="true" aria-label="Выручка">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3><svg class="ic"><use href="#i-coins"></use></svg> <span id="revModalTitle">Выручка</span></h3>
+    <p>Сколько заработала точка за этот день?</p>
+    <input type="number" id="revAmount" step="0.01" min="0" placeholder="Сумма" inputmode="decimal">
+    <div class="modal-btns">
+      <button type="button" class="btn-save" onclick="saveRevenue()"><svg class="ic"><use href="#i-check"></use></svg> Сохранить</button>
+      <button type="button" class="btn-cancel" onclick="closeRevModal()">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="purchaseModal" class="purchase-modal hidden" onclick="event.target===this&&closePurchase()" role="dialog" aria-modal="true" aria-label="Закуп">
+  <div class="pm-box">
+    <h3><svg class="ic"><use href="#i-cart"></use></svg> Закуп на сегодня</h3>
+    <button type="button" class="pm-btn-cancel" onclick="closePurchase()" aria-label="Закрыть"><svg class="ic"><use href="#i-x"></use></svg></button>
+    <div class="pm-status" id="pmStatus"><span class="dot"></span> Нажмите микрофон или введите текст</div>
+    <textarea id="pmText" placeholder="Одна строка = одна позиция&#10;Пример:&#10;Берн 100 штук&#10;Лимон 3кг"></textarea>
+    <div class="pm-hint">Введите список или нажмите «Голос» / «Разобрать»</div>
+    <div class="pm-btns">
+      <button type="button" class="pm-btn-save" onclick="savePurchase()"><svg class="ic"><use href="#i-check"></use></svg> Сохранить</button>
+      <button type="button" class="pm-action" id="pmVkBtn" onclick="sendToVK()"><svg class="ic"><use href="#i-vk"></use></svg> В ВК</button>
+      <button type="button" class="pm-action" id="pmRecBtn" onclick="startRecognition()"><svg class="ic"><use href="#i-mic"></use></svg> Голос</button>
+      <button type="button" class="pm-action" id="pmParseBtn" onclick="parseTyped()"><svg class="ic"><use href="#i-sparkles"></use></svg> Разобрать</button>
+      <button type="button" class="pm-clear" onclick="clearPurchase()"><svg class="ic"><use href="#i-trash"></use></svg> Очистить</button>
+    </div>
+    <div class="am-send-overlay hidden" id="pmSendOverlay"><div class="am-spinner"></div><div class="am-send-text">Отправка…</div></div>
+  </div>
+</div>
+
+<div id="arrivalModal" class="purchase-modal hidden" onclick="event.target===this&&closeArrival()" role="dialog" aria-modal="true" aria-label="Приход">
+  <div class="pm-box">
+    <h3><svg class="ic"><use href="#i-box"></use></svg> Приход на сегодня</h3>
+    <button type="button" class="pm-btn-cancel" onclick="closeArrival()" aria-label="Закрыть"><svg class="ic"><use href="#i-x"></use></svg></button>
+    <div class="pm-status" id="amStatus"><span class="dot"></span> Введите список или нажмите «Голос»</div>
+    <textarea id="amText" placeholder="Одна строка = одна позиция&#10;Пример:&#10;Берн 100 штук&#10;Лимон 3кг"></textarea>
+    <div class="am-photos" id="amPhotos"></div>
+    <div class="pm-btns">
+      <button type="button" class="pm-btn-save" onclick="saveArrival()"><svg class="ic"><use href="#i-check"></use></svg> Сохранить</button>
+      <button type="button" class="pm-action" id="amRecBtn" onclick="startArrivalRecognition()"><svg class="ic"><use href="#i-mic"></use></svg> Голос</button>
+      <button type="button" class="pm-action" id="amParseBtn" onclick="parseArrivalTyped()"><svg class="ic"><use href="#i-sparkles"></use></svg> Разобрать</button>
+      <button type="button" class="pm-action" onclick="openArrivalCamera()"><svg class="ic"><use href="#i-camera"></use></svg> Фото</button>
+      <button type="button" class="pm-action" id="amVkBtn" onclick="sendArrivalToVK()"><svg class="ic"><use href="#i-vk"></use></svg> В ВК</button>
+      <button type="button" class="pm-clear" onclick="clearArrival()"><svg class="ic"><use href="#i-trash"></use></svg> Очистить</button>
+    </div>
+    <input type="file" id="amCamera" accept="image/*" style="display:none" onchange="uploadArrivalPhoto(event)">
+    <div class="am-send-overlay hidden" id="amSendOverlay"><div class="am-spinner"></div><div class="am-send-text">Отправка…</div></div>
+  </div>
+</div>
+
+<div id="revisionModal" class="purchase-modal hidden" onclick="event.target===this&&closeRevision()" role="dialog" aria-modal="true" aria-label="Ревизия">
+  <div class="pm-box">
+    <h3><svg class="ic"><use href="#i-clipboard"></use></svg> Ревизия на сегодня</h3>
+    <button type="button" class="pm-btn-cancel" onclick="closeRevision()" aria-label="Закрыть"><svg class="ic"><use href="#i-x"></use></svg></button>
+    <div class="pm-status" id="rvStatus"><span class="dot"></span> Нажмите микрофон или введите текст</div>
+    <textarea id="rvText" placeholder="Озвучьте список позиций&#10;Пример:&#10;Берн колбаса 100 штук&#10;Лимонад 3 упаковки&#10;Хлеб белый 5 штук"></textarea>
+    <div class="pm-hint">ИИ разберёт и структурирует список для печати</div>
+    <div class="pm-btns">
+      <button type="button" class="pm-btn-save" onclick="saveRevision()"><svg class="ic"><use href="#i-check"></use></svg> Сохранить</button>
+      <button type="button" class="pm-action" id="rvRecBtn" onclick="startRevisionRecognition()"><svg class="ic"><use href="#i-mic"></use></svg> Голос</button>
+      <button type="button" class="pm-action" id="rvParseBtn" onclick="parseRevisionAI()"><svg class="ic"><use href="#i-sparkles"></use></svg> Разобрать ИИ</button>
+      <button type="button" class="pm-action" onclick="printRevision()"><svg class="ic"><use href="#i-printer"></use></svg> Печать</button>
+      <button type="button" class="pm-clear" onclick="clearRevision()"><svg class="ic"><use href="#i-trash"></use></svg> Очистить</button>
+    </div>
+    <div class="am-send-overlay hidden" id="rvSendOverlay"><div class="am-spinner"></div><div class="am-send-text">ИИ обрабатывает…</div></div>
+    <div id="rvTableWrap" class="rv-table-wrap hidden">
+      <table class="rv-table" id="rvTable">
+        <thead><tr><th>№</th><th>Наименование</th><th>Кол-во / Вес</th><th></th></tr></thead>
+        <tbody id="rvTableBody"></tbody>
+      </table>
+      <button type="button" class="rv-add-row" onclick="rvAddRow()"><svg class="ic"><use href="#i-plus"></use></svg> Добавить строку</button>
+    </div>
+  </div>
+</div>
+
+<div id="pwModal" class="purchase-modal hidden" onclick="event.target===this&&closePwModal()" role="dialog" aria-modal="true" aria-label="Смена пароля">
+  <div class="pm-box">
+    <h3><svg class="ic"><use href="#i-key"></use></svg> Сменить пароль</h3>
+    <button type="button" class="pm-btn-cancel" onclick="closePwModal()" aria-label="Закрыть"><svg class="ic"><use href="#i-x"></use></svg></button>
+    <div class="field" style="margin-bottom:10px">
+      <label for="pwOld">Старый пароль</label>
+      <input type="password" id="pwOld" placeholder="••••••" class="modal-input" autocomplete="current-password">
+    </div>
+    <div class="field">
+      <label for="pwNew">Новый пароль</label>
+      <input type="password" id="pwNew" placeholder="минимум 3 символа" class="modal-input" autocomplete="new-password">
+    </div>
+    <div class="pm-btns" style="margin-top:14px">
+      <button type="button" class="pm-btn-save" onclick="changePassword()"><svg class="ic"><use href="#i-check"></use></svg> Сменить</button>
+    </div>
+    <div class="error-msg hidden" id="pwError"></div>
+  </div>
+</div>
+
+<div id="daySheet" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+  <div class="modal"></div>
+</div>
+
+<script src="/static/dash5/v5.core.js?v=cc2ca79c"></script>
+<script src="/static/dash5/v5.boot.js?v=cc2ca79c"></script>
+<script src="/static/dash5/v5.boot2.js?v=cc2ca79c"></script>
+<script src="/static/dash5/v5.boot3.js?v=cc2ca79c"></script>
+<script src="/static/dash5/v5.boot4.js?v=cc2ca79c"></script>
+</body>
+</html>

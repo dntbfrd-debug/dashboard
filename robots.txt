@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /login
+Disallow: /webapp
+Disallow: /stone/
+Disallow: /downloads/
+Disallow: /media/
+Clean-param: v
+Sitemap: https://snbld.ru/sitemap.xml

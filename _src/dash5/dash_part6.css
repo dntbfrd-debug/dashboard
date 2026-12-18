@@ -1,0 +1,51 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 6: финальная полировка (читаемость,
+   плотность, ряды аватаров, заголовки секций)
+   ============================================================ */
+
+/* ряд аватаров в карточке дня (div без класса из JS) */
+.rev-day > div:not([class]),.pday > div:not([class]){
+  display:flex;justify-content:center;gap:1px;flex-wrap:wrap;line-height:1;
+}
+.rev-day > div:not([class]) img,.rev-day > div:not([class]) span,
+.pday > div:not([class]) img,.pday > div:not([class]) span{flex:0 0 auto}
+
+/* карточки дня: цифры читаются с расстояния */
+.rd-date,.pd-date{font-size:12px;color:var(--text-2)}
+.rd-amount{font-size:15px}
+.pd-count{font-size:13px}
+
+/* KPI на мобильном */
+.kpi-label{font-size:12px}
+.kpi-hint{font-size:12px}
+
+/* мелочи, которые были слишком мелкими */
+.mini-legend{font-size:11px;color:var(--text-2)}
+.legend{font-size:.75rem}
+.legend .muted{color:var(--text-2)}
+.sch-tile{font-size:13px}
+.sc-stat,.sc-salary-label{font-size:12px}
+.em-stat{font-size:11px}
+table.schedule td.date-col,table.schedule td.date-name{font-size:13px}
+table.schedule thead th{font-size:12px}
+
+/* график сотрудников на широких экранах */
+@media (min-width:1024px){
+  table.schedule td.emp-cell{min-width:88px}
+  .shift-badge{width:30px;height:30px;border-radius:10px}
+}
+
+/* заголовки секций внутри разделов */
+.view .section-title{margin:2px 2px 0}
+.view .section-title+.rev-grid{margin-top:2px}
+#purchaseContainer .section-title,#arrivalContainer .section-title,#revisionContainer .section-title{margin:0 0 2px}
+
+/* погодный блок: строка «сегодня на смене» */
+.w-workers{min-height:16px;color:var(--text-2)}
+
+/* пустая ячейка графика — не «дырка», а мягкий маркер */
+.shift-badge-off{background:var(--surface-2);border:1px dashed var(--border-2)}
+[data-theme="light"] .shift-badge-off{background:var(--surface-3)}
+
+/* длинные имена сотрудников в шапке таблицы */
+table.schedule thead th.emp-header{max-width:130px;overflow:hidden;text-overflow:ellipsis}

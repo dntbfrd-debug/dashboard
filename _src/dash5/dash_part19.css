@@ -1,0 +1,43 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 19: живые детали (polish.js).
+
+   1) мини-график по дням на плитке «Выручка за месяц»;
+   2) подсветка строки таблицы графика (видно всю строку дня через 37 колонок);
+   3) подсказка про свайп по месяцам на телефоне.
+   ============================================================ */
+
+/* ---------- 1. мини-график на плитке ---------- */
+.kpi-sparkbox{margin-top:9px}
+.kpi-spark{display:block;width:100%;height:26px}
+.kpi-spark rect{fill:var(--surface-3);transition:fill .2s ease}
+.kpi-spark rect.on{fill:var(--accent)}
+.kpi:hover .kpi-spark rect.on{fill:var(--accent-2)}
+.kpi-sparkcap{
+  display:block;margin-top:6px;font-size:11px;font-weight:500;color:var(--text-3);
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;
+}
+
+/* ---------- 2. строка таблицы графика светится целиком ---------- */
+.table-wrap tbody tr{transition:background .16s ease}
+.table-wrap tbody tr:hover{background:color-mix(in srgb,var(--surface-3) 72%,transparent)}
+.table-wrap tbody tr:hover .date-name{color:var(--text);font-weight:700}
+.table-wrap tbody td{transition:background .16s ease}
+.table-wrap tbody tr:hover td{background:transparent}
+
+/* ---------- 3. подсказка про свайп ---------- */
+.month-nav{position:relative}
+.swipe-hint{
+  position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);
+  padding:5px 12px;border-radius:99px;white-space:nowrap;
+  background:var(--surface-3);border:1px solid var(--accent-line);color:var(--accent);
+  font-size:11px;font-weight:600;
+  box-shadow:0 10px 26px -12px rgba(0,0,0,.7);
+  animation:snbHintIn .34s var(--eas-pop) both;
+  z-index:3;
+}
+.swipe-hint.gone{opacity:0;transform:translateX(-50%) translateY(4px);transition:opacity .35s ease,transform .35s ease}
+@keyframes snbHintIn{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%)}}
+
+@media (prefers-reduced-motion:reduce){
+  .swipe-hint{animation:none}
+}

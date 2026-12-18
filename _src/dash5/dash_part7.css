@@ -1,0 +1,96 @@
+/* ============================================================
+   SNBLD Dashboard v5 — part 7: фактура фона, тема «Чернила»
+
+   Своя тёмная тема для панели сотрудника (не магазин, не коррида):
+   чернильная нейтральная база + изумрудный свет бренда + янтарный
+   отблеск + техническая сетка. Ремесло взято у лучших тёмных
+   интерфейсов (Linear/Raycast): глубина — ступенями яркости,
+   кромки — тонкие полупрозрачные, тени почти невидимы.
+
+   Слои:
+   1) чернильная база с мягкими цветовыми полями (свет, объём);
+   2) техническая сетка 34px + точки на пересечениях — фон, который
+      реально видно, но он не мешает читать цифры;
+   3) зерно (убирает бандинг на градиентах);
+   4) виньетка по краям;
+   5) карточки — стекло поверх фона: светлая кромка сверху, градиент,
+      подъём при наведении.
+
+   ВАЖНО: слои живут на z-index:-1 и pointer-events:none. Если дать им
+   position:relative, они перебивают fixed у модалок/тостов, и те
+   уезжают в конец страницы (уже ломались так — не менять).
+   ============================================================ */
+
+:root{
+  /* сетка: тонкая линия + точка на пересечении */
+  --grid-line:linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px);
+  --grid-hline:linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px);
+  --grid-dot:radial-gradient(circle, rgba(255,255,255,.075) 1px, transparent 1.4px);
+  --grid-line-l:linear-gradient(to right, rgba(16,20,18,.05) 1px, transparent 1px);
+  --grid-hline-l:linear-gradient(to bottom, rgba(16,20,18,.05) 1px, transparent 1px);
+  --grid-dot-l:radial-gradient(circle, rgba(16,20,18,.10) 1px, transparent 1.4px);
+
+  /* зерно */
+  --grain-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='130' height='130' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E");
+  --grain-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='0.4'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='130' height='130' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E");
+
+  --grid-step:34px;
+}
+
+/* слой 1 — свет: изумрудный акцент слева сверху, янтарь справа снизу, виньетка */
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(90% 62% at 8% -12%,var(--bg-grad-1),transparent 60%),
+    radial-gradient(80% 58% at 104% 108%,var(--bg-grad-2),transparent 64%),
+    radial-gradient(150% 100% at 50% 50%,transparent 42%,rgba(0,0,0,.42) 100%);
+}
+[data-theme="light"] body::before{
+  background:
+    radial-gradient(90% 62% at 8% -12%,var(--bg-grad-1),transparent 62%),
+    radial-gradient(80% 58% at 104% 108%,var(--bg-grad-2),transparent 66%),
+    radial-gradient(150% 100% at 50% 50%,transparent 46%,rgba(16,20,18,.10) 100%);
+}
+
+/* слой 2 — техническая сетка с точками на пересечениях */
+body::after{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:var(--grid-dot),var(--grid-line),var(--grid-hline);
+  background-size:var(--grid-step) var(--grid-step);
+  background-position:0 0;
+  mask-image:radial-gradient(130% 90% at 50% 0%,#000 22%,transparent 78%);
+  -webkit-mask-image:radial-gradient(130% 90% at 50% 0%,#000 22%,transparent 78%);
+}
+[data-theme="light"] body::after{
+  background-image:var(--grid-dot-l),var(--grid-line-l),var(--grid-hline-l);
+}
+
+/* слой 3 — зерно поверх фона (гасит бандинг градиентов) */
+.app::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:var(--grain-light);
+  background-size:130px 130px;
+}
+[data-theme="light"] .app::before{background-image:var(--grain-dark)}
+
+/* карточки — стекло поверх фона: светлая кромка, градиент, подъём */
+[data-theme="dark"] .card,[data-theme="dark"] .rev-day,[data-theme="dark"] .pday,
+[data-theme="dark"] .kpi,[data-theme="dark"] .side-widget,[data-theme="dark"] .weather,
+[data-theme="dark"] .month-nav,[data-theme="dark"] .legend,[data-theme="dark"] .salary-card,
+[data-theme="dark"] .table-wrap,[data-theme="dark"] .sch-tile,[data-theme="dark"] .mgmt,
+[data-theme="dark"] .cal-cell:not(.is-empty),[data-theme="dark"] .cal-sum{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.045),transparent 52%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),var(--shadow-md);
+}
+[data-theme="dark"] .card:hover,
+[data-theme="dark"] .kpi:hover,
+[data-theme="dark"] .rev-day:hover,
+[data-theme="dark"] .pday:hover,
+[data-theme="dark"] .sch-tile:hover,
+[data-theme="dark"] .cal-cell:not(.is-empty):hover{
+  border-color:var(--border-2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px -10px rgba(0,0,0,.7),0 0 0 1px rgba(74,222,128,.10);
+}
+
+[data-theme="dark"] body{background-color:var(--bg)}
+@media print{body::before,body::after,.app::before{display:none}}

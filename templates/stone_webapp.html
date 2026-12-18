@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TORO STORE</title>
+    <link rel="icon" type="image/png" href="/stone-favicon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        @font-face{font-family:'Saira Stencil One';src:url('/font-saira') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+        @font-face{font-family:'GI Stencil-Condensed Italic';src:url('/font-gi-stencil') format('truetype');font-weight:400;font-style:normal;font-display:block}
+        :root {
+            --bg-dark: #143D3B;
+            --accent: #B93A2D;
+            --gold: #D1AF54;
+            --capote: #8B1A4A;
+            --sand: #C8B596;
+            --text: #F2E3D5;
+            --text-dim: rgba(242,227,213,0.55);
+            --text-muted: rgba(242,227,213,0.3);
+            --font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+            --font-heading: 'Saira Stencil One', 'GI Stencil-Condensed Italic', Impact, 'Arial Black', sans-serif;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        body{
+            font-family:var(--font);
+            background:linear-gradient(180deg,#193735 0%,#122A28 100%);
+            color:var(--text);
+            -webkit-font-smoothing:antialiased;
+            min-height:100vh;
+            font-size:15px;
+        }
+        @keyframes fadeUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+        @keyframes shimmer{0%{background-position:-200px 0}100%{background-position:200px 0}}
+        @keyframes waDrift1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,40px) scale(1.1)}66%{transform:translate(-40px,30px) scale(0.95)}}
+        @keyframes waDrift2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-50px,35px) scale(1.08)}66%{transform:translate(45px,-25px) scale(0.96)}}
+        @keyframes waPulse{0%,100%{opacity:.3;transform:translate(-50%,-50%) scale(1)}50%{opacity:.55;transform:translate(-50%,-50%) scale(1.15)}}
+        .wa-fog{position:fixed;pointer-events:none;border-radius:50%;filter:blur(40px);will-change:transform;z-index:0;mix-blend-mode:screen}
+        .wa-fog-1{width:70vw;height:45vh;top:-5%;left:-10%;background:radial-gradient(circle at 50% 50%,rgba(209,175,84,0.22) 0%,rgba(209,175,84,0.08) 40%,transparent 75%);animation:waDrift1 11s ease-in-out infinite}
+        .wa-fog-2{width:60vw;height:40vh;top:35%;right:-10%;background:radial-gradient(circle at 50% 50%,rgba(185,58,45,0.18) 0%,rgba(185,58,45,0.06) 40%,transparent 75%);animation:waDrift2 9s ease-in-out infinite}
+        .wa-blob{position:fixed;pointer-events:none;border-radius:50%;filter:blur(60px);width:85vw;height:50vh;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 50% 50%,rgba(209,175,84,0.28) 0%,rgba(209,175,84,0.08) 40%,transparent 70%);animation:waPulse 7s ease-in-out infinite;z-index:0}
+
+        .header{
+            position:sticky;top:6px;z-index:200;margin:0 8px;
+            padding:5px 10px;display:flex;align-items:center;justify-content:space-between;gap:4px;
+            min-height:50px;background:rgba(25,55,53,0.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+            border:1.5px solid var(--sand);
+            box-shadow:0 4px 24px rgba(0,0,0,0.25),inset 0 1px 0 rgba(255,255,255,0.03);
+            clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+        }
+        .header img{height:28px;width:auto;object-fit:contain}
+        .header span{font-size:16px;font-weight:400;letter-spacing:2px;color:var(--accent);font-family:var(--font-heading);white-space:nowrap}
+        .wa-top-btn{padding:6px 10px;font-size:9px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;color:var(--text-dim);font-family:var(--font-mono);white-space:nowrap;border:1px solid rgba(209,175,84,0.2);border-bottom:1px solid rgba(209,175,84,0.4);background:rgba(10,10,8,0.7);clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);flex-shrink:0}
+        .header-archive-btn{display:none;padding:6px 10px;font-size:9px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;color:var(--gold)!important;background:rgba(10,10,8,0.3);border:1px solid rgba(209,175,84,0.15);clip-path:polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);font-family:var(--font-mono);white-space:nowrap;flex-shrink:0}
+        .container{padding:4px 10px 100px}
+        .subtitle{text-align:center;color:var(--text-muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 6px;font-family:var(--font-mono)}
+        .section-count{text-align:center;color:var(--text-dim);font-size:13px;margin-bottom:8px;font-family:var(--font-mono)}
+
+        .grid{display:grid;grid-template-columns:1fr;gap:12px;padding:0}
+        .card{
+            max-width:100%;margin:0;width:100%;position:relative;cursor:pointer;
+            background:linear-gradient(145deg,rgba(25,55,53,0.7),rgba(18,42,40,0.8));
+            border:1px solid rgba(200,181,150,0.08);overflow:hidden;
+            box-shadow:0 4px 20px rgba(0,0,0,0.2);
+            animation:fadeUp .4s ease both;
+            clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+        }
+        .card:active{transform:scale(.97)}
+        .card-img-wrap{position:relative;margin:0;overflow:hidden;aspect-ratio:4/5;background:var(--bg-dark)}
+        .card-img{width:100%;height:100%;object-fit:cover;display:block}
+        .card-price-tag{
+            position:absolute;bottom:14px;left:10px;padding:5px 12px;
+            background:rgba(10,10,8,0.75);border:1px solid rgba(200,181,150,0.15);border-bottom:1px solid rgba(200,181,150,0.3);
+            clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+            font-size:15px;font-weight:700;color:var(--gold);z-index:2;font-family:var(--font-mono);
+        }
+        .card-cond{
+            position:absolute;top:10px;left:10px;padding:4px 10px;
+            background:rgba(10,10,8,0.75);border:1px solid rgba(242,227,213,0.12);border-right:1px solid rgba(242,227,213,0.25);
+            clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+            font-size:9px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--text);z-index:2;font-family:var(--font-mono);
+        }
+        .card-body{padding:12px 14px 14px;display:flex;flex-direction:column;min-height:108px}
+        .card-title{font-size:16px;color:var(--text);margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;font-family:var(--font-heading)!important;flex:1 1 auto;min-height:42px}
+        .card-meta{display:flex;gap:4px;flex-wrap:wrap;overflow:hidden;margin-top:auto;min-height:44px;align-items:center}
+        .card-meta .meta-tag{flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+        .card-meta .meta-tag.art{margin-top:2px}
+        .card-meta .art-line{flex-basis:100%;display:flex;margin-top:2px}
+        .card-meta .art-line .meta-tag.art{margin-top:0}
+        .meta-tag{padding:3px 10px;font-size:10px;letter-spacing:0.5px;text-transform:uppercase;background:rgba(255,255,255,0.04);color:var(--text-dim);border:1px solid rgba(255,255,255,0.04);font-family:var(--font-mono)}
+        .meta-tag.art{color:var(--gold);border-color:rgba(209,175,84,0.1)}
+        .no-img{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:var(--bg-dark);color:var(--text-muted);font-size:10px;letter-spacing:2px;text-transform:uppercase;font-family:var(--font-mono)}
+        .sold-badge{position:absolute;top:8px;right:8px;z-index:3;padding:3px 8px;background:var(--accent);color:#fff;font-size:8px;font-weight:600;letter-spacing:1px;text-transform:uppercase;clip-path:polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%)}
+
+        .skeleton{background:rgba(255,255,255,0.03);height:340px;position:relative;overflow:hidden;max-width:340px;margin:0 auto 10px;width:100%;clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%)}
+        .skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.03) 50%,transparent 100%);animation:shimmer 1.5s ease infinite}
+
+        .bottom-nav{
+            position:fixed;bottom:10px;left:8px;right:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+            padding:8px 4px max(8px, env(safe-area-inset-bottom, 4px));
+            z-index:200;background:rgba(25,55,53,0.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+            border:1.5px solid var(--sand);
+            box-shadow:0 4px 24px rgba(0,0,0,0.25),inset 0 1px 0 rgba(255,255,255,0.03);
+            clip-path:polygon(9px 0, calc(100% - 9px) 0, 100% 13px, 100% 100%, 0 100%, 0 13px);
+        }
+        .bottom-nav a{color:var(--text-dim);text-decoration:none;font-size:10px;letter-spacing:0;text-transform:uppercase;display:flex;align-items:center;justify-content:center;padding:9px 3px;font-family:var(--font-mono);border:1px solid transparent;text-align:center;line-height:1.1;white-space:normal;word-break:break-all;overflow:visible}
+        .bottom-nav a.active{color:var(--text);background:rgba(10,10,8,0.5);border:1px solid rgba(242,227,213,0.1);border-bottom:1px solid rgba(242,227,213,0.25);clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%)}
+
+        .wa-all-pill{position:fixed;bottom:72px;left:8px;z-index:201;background:rgba(25,55,53,0.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid var(--sand);box-shadow:0 4px 24px rgba(0,0,0,0.25);clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%)}
+        .wa-all-pill a{color:var(--text-dim);text-decoration:none;font-size:10px;letter-spacing:0.5px;text-transform:uppercase;display:inline-block;padding:6px 16px;font-family:var(--font-mono);text-align:center;margin:3px 2px;min-width:60px;border:1px solid transparent;background:transparent}
+        .wa-all-pill a.active{color:var(--text);background:rgba(10,10,8,0.5);border:1px solid rgba(242,227,213,0.1);border-bottom:1px solid rgba(242,227,213,0.25);clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%)}
+        .wa-archive-pill{position:fixed;bottom:72px;right:8px;z-index:201;background:rgba(25,55,53,0.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid var(--sand);box-shadow:0 4px 24px rgba(0,0,0,0.25),inset 0 1px 0 rgba(255,255,255,0.03);clip-path:polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px)}
+        .wa-archive-pill a{color:var(--gold);text-decoration:none;font-size:10px;letter-spacing:0.5px;text-transform:uppercase;display:inline-block;padding:6px 16px;font-family:var(--font-mono);text-align:center;margin:3px 2px;min-width:60px;border:1px solid transparent;background:transparent}
+        .wa-archive-pill a.active{color:var(--text);background:rgba(10,10,8,0.5);border:1px solid rgba(242,227,213,0.1);border-bottom:1px solid rgba(242,227,213,0.25);clip-path:polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px)}
+        .size-filter{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 0 10px;position:sticky;top:62px;z-index:150;background:linear-gradient(180deg,#193735 0%,transparent 100%)}
+        .size-filter a{color:var(--text-dim);text-decoration:none;font-size:10px;letter-spacing:0.5px;text-transform:uppercase;display:inline-block;padding:6px 12px;font-family:var(--font-mono);text-align:center;line-height:1.2;border:1px solid rgba(242,227,213,0.08);background:rgba(10,10,8,0.35);cursor:pointer;transition:all .2s ease;clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%)}
+        .size-filter a:hover{border-color:rgba(209,175,84,0.2);color:var(--text)}
+        .size-filter a.active{color:var(--text);background:rgba(10,10,8,0.6);border-color:rgba(209,175,84,0.25);border-bottom-color:rgba(209,175,84,0.45);clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%)}
+    </style>
+</head>
+<body>
+
+<div class="wa-fog wa-fog-1"></div>
+<div class="wa-fog wa-fog-2"></div>
+<div class="wa-blob"></div>
+
+<div class="header">
+    <a href="https://t.me/storetoro_otzivi" class="wa-top-btn">Отзывы</a>
+    <a href="/stone" onclick="return false" style="display:flex;align-items:center;gap:6px;text-decoration:none">
+        <img src="/brand-logo" alt="TORO">
+        <span>TORO STORE</span>
+    </a>
+    <a href="https://t.me/rtmnklvch" class="wa-top-btn">Помощь</a>
+</div>
+
+<div class="container">
+    <div class="subtitle">Stone Island · Оригинал · СПб</div>
+    <div class="size-filter" id="sizeFilter"></div>
+    <div class="section-count" id="count">загрузка...</div>
+    <div class="grid" id="products"></div>
+</div>
+
+<div class="wa-all-pill"><a href="#" class="active" data-filter="all">Все</a></div>
+<div class="wa-archive-pill"><a href="#" data-filter="archive">Архив</a></div>
+<nav class="bottom-nav">
+    <a href="#" data-filter="jackets">Куртки</a>
+    <a href="#" data-filter="hoodies">Худи</a>
+    <a href="#" data-filter="sweaters">Свитера</a>
+    <a href="#" data-filter="pants">Штаны</a>
+    <a href="#" data-filter="accessories">Акс</a>
+</nav>
+
+<script>
+var tg = null;
+try {
+    tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor("#143D3B");
+    tg.setBackgroundColor("#143D3B");
+} catch(e) {}
+
+var allProducts = [], archivedProducts = [];
+var currentFilter = 'all';
+var currentSizeFilter = '';
+var SIZE_ORDER = ['XXXS','XXS','XS','S','M','L','XL','XXL','XXXL'];
+
+function parseSizes(s) {
+    if (!s) return [];
+    return String(s).toUpperCase().replace(/\([^)]*\)/g,'').split(/[/,]/).map(function(x){return x.trim()}).filter(Boolean);
+}
+
+function initSizeFilter() {
+    var sizes = {};
+    allProducts.concat(archivedProducts).forEach(function(p){
+        parseSizes(p.size).forEach(function(s){
+            if (s && SIZE_ORDER.indexOf(s) !== -1) sizes[s] = true;
+        });
+    });
+    var keys = Object.keys(sizes).sort(function(a,b){ return SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b); });
+    var div = document.getElementById('sizeFilter');
+    if (!div) return;
+    div.innerHTML = '';
+    var all = document.createElement('a');
+    all.textContent = 'Все размеры';
+    all.href = '#';
+    all.onclick = function(e){ e.preventDefault(); currentSizeFilter=''; renderProducts(); updateSizeFilter(); };
+    if (!currentSizeFilter) all.classList.add('active');
+    div.appendChild(all);
+    keys.forEach(function(k){
+        var a = document.createElement('a');
+        a.textContent = k;
+        a.href = '#';
+        a.onclick = function(e){ e.preventDefault(); currentSizeFilter=k; renderProducts(); updateSizeFilter(); };
+        div.appendChild(a);
+    });
+}
+
+function updateSizeFilter() {
+    document.querySelectorAll('#sizeFilter a').forEach(function(a){ a.classList.remove('active'); });
+    if (!currentSizeFilter) {
+        var first = document.querySelector('#sizeFilter a:first-child');
+        if (first) first.classList.add('active');
+    } else {
+        document.querySelectorAll('#sizeFilter a').forEach(function(a){
+            if (a.textContent === currentSizeFilter) a.classList.add('active');
+        });
+    }
+}
+
+function showSkeletons(count) {
+    var html = '';
+    for (var i = 0; i < (count || 6); i++) html += '<div class="skeleton"></div>';
+    document.getElementById('products').innerHTML = html;
+}
+
+async function loadProducts() {
+    showSkeletons(6);
+    try {
+        var [active, archived] = await Promise.all([
+            fetch('/stone/api/products').then(function(r){return r.json()}),
+            fetch('/stone/api/archived').then(function(r){return r.json()})
+        ]);
+        allProducts = active;
+        archivedProducts = archived;
+        initSizeFilter();
+        renderProducts();
+    } catch(e) {
+        document.getElementById('products').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-dim);font-family:var(--font-mono)">Ошибка загрузки</div>';
+    }
+}
+
+document.querySelectorAll('.bottom-nav a, .wa-all-pill a, .wa-archive-pill a').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        currentFilter = this.dataset.filter;
+        currentSizeFilter = '';
+        document.querySelectorAll('.bottom-nav a, .wa-all-pill a, .wa-archive-pill a').forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        renderProducts();
+        updateSizeFilter();
+    });
+});
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderProducts() {
+    var filtered;
+    if (currentFilter === 'archive') filtered = archivedProducts;
+    else if (currentFilter === 'all') filtered = allProducts;
+    else filtered = allProducts.filter(function(p){ return p.category === currentFilter; });
+
+    if (currentSizeFilter) {
+        filtered = filtered.filter(function(p){ return parseSizes(p.size).indexOf(currentSizeFilter) !== -1; });
+    }
+
+    document.getElementById('count').textContent = currentFilter === 'archive' ? filtered.length + ' ПРОДАННЫХ' : filtered.length + ' ТОВАРОВ';
+
+    if (!filtered.length) {
+        document.getElementById('products').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-dim);font-family:var(--font-mono)">Нет товаров</div>';
+        return;
+    }
+
+    var html = '';
+    filtered.forEach(function(p, i) {
+        var imgs = p.images || [];
+        var mainImg = imgs[0] || '';
+        var meta = [p.size, p.season].filter(Boolean).map(function(m){
+            return '<span class="meta-tag">'+esc(m)+'</span>';
+        }).join('');
+        if (p.art) meta += '<span class="art-line"><span class="meta-tag art">ART '+esc(p.art)+'</span></span>';
+
+        var soldBadge = currentFilter === 'archive' ? '<div class="sold-badge">Продано</div>' : '';
+        var conditionTag = p.condition ? '<div class="card-cond">'+esc(p.condition)+'</div>' : '';
+
+        var imgBlock = mainImg
+            ? '<div class="card-img-wrap"><img class="card-img" src="'+esc(mainImg)+'" loading="lazy" onerror="this.parentElement.className=\'no-img\';this.parentElement.innerHTML=\'NO PHOTO\'"><div class="card-price-tag">'+esc(p.price_string||p.price)+'</div>'+conditionTag+soldBadge+'</div>'
+            : '<div class="no-img">NO PHOTO'+soldBadge+'</div>';
+
+        html += '<div class="card" style="animation-delay:'+(i*0.05)+'s" onclick="openModal(\''+p.avito_id+'\')">'
+            + imgBlock
+            + '<div class="card-body"><div class="card-title">'+esc(p.title)+'</div>'
+            + '<div class="card-meta">'+meta+'</div></div></div>';
+    });
+    document.getElementById('products').innerHTML = html;
+}
+
+function openModal(avitoId) {
+    var url = 'https://torostore.ru/p/' + avitoId;
+    if (tg && tg.openLink) { tg.openLink(url); }
+    else { window.open(url, '_blank'); }
+}
+
+loadProducts();
+</script>
+</body>
+</html>

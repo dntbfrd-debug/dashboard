@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="icon" href="/admin-favicon?v=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Админ-панель - Ключи</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #4ade80;
+            --card-bg: rgba(255,255,255,0.06);
+            --card-border: rgba(255,255,255,0.10);
+            --input-bg: rgba(255,255,255,0.05);
+            --text-primary: #eee;
+            --text-secondary: #999;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', system-ui, sans-serif;
+            background:#2a2a2a;background-image:linear-gradient(180deg,#3a3a3a 0%,#2a2a2a 40%,#1a1a1a 100%);color: var(--text-primary);
+            padding: 16px 20px;
+        }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .top-bar h1 { font-size: 1.3rem; display: flex; align-items: center; gap: 10px; }
+        .top-bar h1 i { color: var(--accent); }
+        .nav { display: flex; gap: 8px; }
+        .nav a {
+            color: var(--text-secondary); text-decoration: none; padding: 8px 16px;
+            border: 1px solid var(--card-border); border-radius: 10px;
+            background: var(--card-bg); font-size: .85rem; transition: all .2s;
+        }
+        .nav a:hover, .nav a.active { border-color: var(--accent); color: #fff; }
+        .nav a.logout { border-color: rgba(231,76,60,.2); color: #e74c3c; margin-left: auto; }
+
+        .forms-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+        .form-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 14px; padding: 16px 18px;
+        }
+        .form-card h3 { font-size: .9rem; color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .form-card form { display: flex; gap: 8px; flex-wrap: wrap; }
+        .form-card input, .form-card select {
+            flex: 1; min-width: 100px; padding: 10px 12px; background: var(--input-bg);
+            border: 1px solid var(--card-border); border-radius: 8px;
+            color: #fff; font-size: .85rem; outline: none; font-family: inherit;
+        }
+        .form-card input:focus, .form-card select:focus { border-color: var(--accent); }
+        .form-card select { background: #1a1a1a; }
+
+        .btn {
+            padding: 8px 14px; border: 1px solid var(--card-border); border-radius: 8px;
+            cursor: pointer; font-size: .8rem; background: var(--card-bg); color: var(--text-secondary);
+            transition: all .15s; font-family: inherit; text-decoration: none;
+            white-space: nowrap;
+        }
+        .btn:hover { border-color: var(--accent); color: #fff; }
+        .btn.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+        .btn.primary:hover { filter: brightness(1.15); }
+        .btn.danger { color: #e74c3c; border-color: rgba(231,76,60,.2); }
+        .btn.danger:hover { background: rgba(231,76,60,.1); }
+
+        .keys-table {
+            width: 100%; border-collapse: collapse; font-size: .82rem;
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 14px; overflow: hidden;
+        }
+        .keys-table th, .keys-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--card-border); }
+        .keys-table th { color: var(--accent); font-weight: 600; font-size: .78rem; background: rgba(74,222,128,.05); }
+        .keys-table tr:hover { background: rgba(255,255,255,.02); }
+        .keys-table .timer-expired { color: #e74c3c; font-weight: 600; }
+        .keys-table .timer-ok { color: #27ae60; }
+        .keys-table .timer-warn { color: #f39c12; }
+
+        @media(max-width:800px) { .forms-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="top-bar">
+    <h1><i class="fas fa-key"></i>Ключи</h1>
+    <div class="nav">
+        <a href="/admin"><i class="fas fa-users"></i> Польз.</a>
+        <a href="/admin/keys" class="active"><i class="fas fa-key"></i> Ключи</a>
+        <a href="/admin/logout" class="logout"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+</div>
+
+<div class="forms-row">
+    <div class="form-card">
+        <h3><i class="fas fa-user-plus"></i> Создать работника</h3>
+        <form action="/admin/create_worker" method="POST">
+            <input type="text" name="login" placeholder="Логин" required>
+            <input type="text" name="password" placeholder="Пароль" required>
+            <button type="submit" class="btn primary"><i class="fas fa-plus"></i> Создать</button>
+        </form>
+    </div>
+    <div class="form-card">
+        <h3><i class="fas fa-gift"></i> Подарочный ключ</h3>
+        <form action="/admin/generate_gift_key" method="POST">
+            <select name="key_type" required>
+                <option value="test">Тест (1 день)</option>
+                <option value="2m">2 минуты</option>
+                <option value="30d">30 дней</option>
+                <option value="180d">180 дней</option>
+                <option value="365d">365 дней</option>
+                <option value="permanent">Навсегда</option>
+            </select>
+            <button type="submit" class="btn primary"><i class="fas fa-plus"></i> Создать</button>
+        </form>
+    </div>
+</div>
+
+<table class="keys-table">
+    <thead><tr>
+        <th>Ключ</th><th>Тип</th><th>Кем исп.</th>
+        <th>Статус</th><th>Истекает</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for key in keys %}
+    <tr>
+        <td style="font-family:monospace;font-size:.75rem">{{ key.key }}</td>
+        <td>{{ key.key_type }}</td>
+        <td style="font-size:.7rem">{{ key.used_by or '—' }}</td>
+        <td><span class="{{ 'timer-ok' if key.is_active else 'timer-expired' }}">{{ 'Активен' if key.is_active else 'Заблок.' }}</span></td>
+        <td>
+            {% if key.expires_at %}
+            <span class="timer {{ 'timer-expired' if key.expires_at < now else 'timer-ok' if (key.expires_at - now).days > 3 else 'timer-warn' }}" data-expires="{{ key.expires_at.isoformat() }}">
+                {{ key.expires_at.strftime('%d.%m.%y %H:%M') if key.expires_at else '∞' }}
+            </span>
+            {% else %}∞{% endif %}
+        </td>
+        <td>
+            {% if key.is_active %}
+            <form method="POST" action="/admin/key/{{ key.id }}/toggle" style="display:inline"><button class="btn danger" title="Заблокировать"><i class="fas fa-ban"></i></button></form>
+            {% else %}
+            <form method="POST" action="/admin/key/{{ key.id }}/toggle" style="display:inline"><button class="btn" style="color:#4caf50" title="Активировать"><i class="fas fa-check"></i></button></form>
+            {% endif %}
+            <form method="POST" action="/admin/key/{{ key.id }}/delete" style="display:inline" onsubmit="return confirm('Удалить?')"><button class="btn danger"><i class="fas fa-trash"></i></button></form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<script>setInterval(updateTimers, 1000); function updateTimers() { document.querySelectorAll('.timer').forEach(function(el){ var exp=new Date(el.dataset.expires); if(!exp)return; var d=(exp-new Date())/1e3; el.className='timer '+(d<0?'timer-expired':d<259200?'timer-warn':'timer-ok'); }); }</script>
+<script>(function(){var u='zoom' in document.documentElement.style;function a(z,b){var e=document.documentElement;if(z>1){if(u){e.style.zoom=z}else{e.style.transform='scale('+z+')';e.style.transformOrigin='top left';e.style.width=(100/z)+'vw';e.style.height=(100/z)+'vh'}document.body.style.maxWidth=(b/z)+'px';document.body.style.margin='0 auto';document.body.style.overflowX='hidden'}else{e.style.zoom='';e.style.transform='';e.style.transformOrigin='';e.style.width='';e.style.height='';document.body.style.maxWidth='';document.body.style.margin='';document.body.style.overflowX=''}}function g(w){if(w>=2400)return 2.0;if(w>=1800)return 1.75;if(w>=1400)return 1.5;if(w>=1000)return 1.25;return 1}var z=g(window.innerWidth);a(z,window.innerWidth);window.addEventListener('resize',function(){var o=window.innerWidth;if(!u&&z>1){document.documentElement.style.transform='';o=window.innerWidth}if(u&&z>1){document.documentElement.style.zoom='';o=window.innerWidth}var n=g(o);if(n!==z){z=n}a(z,o)})})();</script>
+</body>
+</html>
